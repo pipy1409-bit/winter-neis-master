@@ -183,7 +183,7 @@ header{background:var(--paper);border-bottom:1px solid var(--line)}
 .brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(17px*var(--fs))}
 .brand small{display:block;color:var(--sub);font-size:calc(12px*var(--fs));margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56ch}
 .actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.pill{font-size:calc(12.5px*var(--fs));padding:0 11px;border-radius:9px;border:1px solid var(--line);background:var(--paper2);cursor:pointer;color:var(--ink);min-height:34px;height:34px;display:inline-flex;align-items:center;gap:5px;transition:border-color .15s,background .15s}
+.pill{font-family:inherit;font-size:calc(12.5px*var(--fs));padding:0 11px;border-radius:9px;border:1px solid var(--line);background:var(--paper2);cursor:pointer;color:var(--ink);min-height:34px;height:34px;display:inline-flex;align-items:center;gap:5px;transition:border-color .15s,background .15s}
 .pill:hover{border-color:color-mix(in srgb,var(--main) 45%,var(--line))}
 .pill b{color:var(--main);font-weight:700}
 .pill.on{background:var(--mainbg);border-color:color-mix(in srgb,var(--main) 40%,var(--line))}
@@ -381,7 +381,7 @@ table.stack td:nth-child(2){min-width:320px}
 #toast{border-radius:12px;font-size:calc(13px*var(--fs));box-shadow:0 14px 40px -18px rgba(8,12,20,.45)}
 .stu button{width:42px;height:42px;border-radius:10px;font-size:calc(13px*var(--fs))}
 .landing .inner{max-width:960px}
-.landing h1{font-size:clamp(28px,4.4vw,42px);letter-spacing:-.03em}
+.landing h1{font-family:"Gowun Batang",serif;font-weight:700;font-size:clamp(30px,4.6vw,46px);letter-spacing:-.03em;line-height:1.12}
 .gcards{gap:14px;margin:20px 0}
 .gcard{border-radius:16px;padding:20px;min-height:140px;box-shadow:var(--shadow);border-width:1.5px}
 .gcard b{font-size:26px}
@@ -479,7 +479,7 @@ table.stack td:nth-child(2){min-width:320px}
       </div>
     </div>
     <div class="actions">
-      <span class="pill" id="gradeNow" data-act="regrade" title="학년군 다시 고르기"><b id="gradeLbl"></b><span aria-hidden="true" style="opacity:.6;font-size:11px">▾</span></span>
+      <button class="pill" id="gradeNow" data-act="regrade" title="학년군 다시 고르기"><b id="gradeLbl"></b><span aria-hidden="true" style="opacity:.6;font-size:11px">▾</span></button>
       <button class="pill" data-act="regrade" id="regradeBtn" title="학년군 다시 고르기">학년</button>
       <button class="pill" id="aiPill">AI: <b id="aiState">확인 중</b></button>
       <button class="pill" data-act="fsCycle" id="fsBtn" title="글씨 크기 바꾸기 (보통 → 크게 → 아주 크게)" aria-label="글씨 크기 바꾸기">가</button>
