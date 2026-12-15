@@ -604,6 +604,7 @@ table.progt td.cell:hover{background:var(--pribg)}
   .scard-h{padding:8px 12px}
   .scard-h .no{font-size:17px}
 }
+@media(max-width:640px){.hdact #saveState{display:none}}
 
 </style>
 </head>
@@ -632,7 +633,7 @@ table.progt td.cell:hover{background:var(--pribg)}
       <span class="brandmark" aria-hidden="true">📝</span>
       <div class="brandtx">
         <h1>학기말 성적처리 도우미</h1>
-        <small>나이스 <b>원본 엑셀</b>을 그대로 올리면 이름은 이 브라우저에서 지우고, <b>2022 개정 성취기준</b>과 <b>1~5반 실제 기재</b>로 평어를 만들어요. 학생 이름은 밖으로 나가지 않아요.</small>
+        <small><b>원본 엑셀</b>은 이름을 이 브라우저에서 지우고, <b>2022 개정 성취기준</b>·<b>1~5반 본보기</b>로 평어를 만들어요.</small>
       </div>
     </div>
     <div class="hdact">
@@ -657,7 +658,7 @@ table.progt td.cell:hover{background:var(--pribg)}
   <div class="wrap">
     <div id="schoolBanner" class="alert info hide" style="margin:8px 0 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"></div>
     <ol class="flow" id="flow">
-      <li data-t="mask"><b>나이스 엑셀 받기</b>교과별 성적 조회 → 엑셀 저장</li>
+      <li><b>나이스 엑셀 받기</b>교과별 성적 조회 → 엑셀 저장</li>
       <li data-t="mask"><b>자동 익명화</b>원본 그대로 올리면 브라우저가 지움</li>
       <li data-t="subj"><b>성취기준에 맞춘 AI 평어</b>교과·행발·창체</li>
       <li data-t="stash"><b>임시 저장소·나이스 입력</b>번호순 복사 → 자동 입력</li>
