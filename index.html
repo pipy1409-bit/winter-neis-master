@@ -585,6 +585,8 @@ table.progt td.cell:hover{background:var(--pribg)}
   .brandtx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .hdbar{justify-content:flex-end}
 }
+.ev .meta.core{max-width:26ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f6f4ec;color:#4c5768}
+@media(max-width:640px){.ev .meta.core{max-width:16ch}}
 
 </style>
 </head>
@@ -2460,7 +2462,7 @@ function evBadges(s,x){
   const codes=stdCodesOf(s,x);
   if(!codes.length)return x.lv?`<div class="ev"><span class="lvl">${esc(x.lv)}</span><span class="meta">성취기준 미지정</span></div>`:'';
   const shown=codes.slice(0,2);
-  return `<div class="ev">${shown.map(c=>{const m=stdMeta(c);return `<button class="code" data-act="stdInfo" data-code="${esc(c)}" title="성취기준 원문·성취수준 보기">${esc(c)}</button>${m?`<span class="meta">${esc(m.a||'')}${m.u?' · '+esc(m.u):''}${m.t?' · '+esc(m.t):''}</span>`:''}`}).join('')}${codes.length>2?`<span class="meta">+${codes.length-2}</span>`:''}<span class="lvl">${esc(x.lv||'')}</span></div>`;
+  return `<div class="ev">${shown.map(c=>{const m=stdMeta(c);return `<button class="code" data-act="stdInfo" data-code="${esc(c)}" title="성취기준 원문·성취수준 보기">${esc(c)}</button>${m?`<span class="meta core" title="${esc(m.b||'')}">${esc(String(m.b||'').replace(/[.]$/,'').slice(0,26))}…</span><span class="meta">${esc(m.a||'')}${m.u?' · '+esc(m.u):''}${m.t?' · '+esc(m.t):''}</span>`:''}`}).join('')}${codes.length>2?`<span class="meta">+${codes.length-2}</span>`:''}<span class="lvl">${esc(x.lv||'')}</span></div>`;
 }
 function renderRes(){
   renderChips('#resChips','resPick');
