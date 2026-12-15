@@ -2130,9 +2130,11 @@ function stdList(i){
     if(st.unit&&(!m||m.u!==st.unit))return false;
     return !q||ns(c+t+(m?(m.a||'')+(m.u||'')+(m.t||''):'')).includes(q)});
   const chosen=new Set((e.std||'').match(/\[[^\]]+\]/g)||[]);
+  const noSem=st.sem&&st.f&&!STD56_FULL.some(x=>x.c.slice(1,2)===st.f&&x.t===st.sem);
+  const emptyMsg=noSem?'이 과목은 2022 개정 교육과정에 학기 구분이 없어요(연간). 학기를 ‘전체’나 ‘공통’으로 바꿔 주세요.':(pool.length?'이 조건에 맞는 성취기준이 없어요. 학기·단원을 ‘전체’로 바꿔 보세요.':"이 학년군은 기본 성취기준 목록이 없어요. 아래 '성취기준 목록 추가'로 붙여넣거나 직접 쓰세요.");
   const html=list.length?list.slice(0,300).map(([c,t])=>{const m=stdMeta(c);
     const meta=m?`<span class="sm"><span class="badge">${esc(m.a||'')}</span> ${esc(m.u||'-')} · ${esc(m.t||'')}</span>`:'';
-    return `<button data-act="stdPick" data-i="${i}" data-code="${esc(c)}" class="${chosen.has('['+c+']')?'on':''}"><span class="badge">${esc(CODE_SUBJ[c.slice(1,2)]||'')}</span><span><b>${esc(c)}</b> <span class="core">${esc(t)}</span>${meta}</span></button>`}).join(''):`<p class="note" style="padding:10px">${(()=>{const noSem=st.sem&&st.f&&!STD56_FULL.some(x=>x.c.slice(1,2)===st.f&&x.t===st.sem);if(noSem)return '이 과목은 2022 개정 교육과정에 학기 구분이 없어요(연간). 학기를 ‘전체’나 ‘공통’으로 바꿔 주세요.';return ''})()}${pool.length?'이 조건에 맞는 성취기준이 없어요. 학기·단원을 ‘전체’로 바꿔 보세요.':'이 학년군은 기본 성취기준 목록이 없어요. 아래 \'성취기준 목록 추가\'로 붙여넣거나 직접 쓰세요.'}</p>`;
+    return `<button data-act="stdPick" data-i="${i}" data-code="${esc(c)}" class="${chosen.has('['+c+']')?'on':''}"><span class="badge">${esc(CODE_SUBJ[c.slice(1,2)]||'')}</span><span><b>${esc(c)}</b> <span class="core">${esc(t)}</span>${meta}</span></button>`}).join(''):`<p class="note" style="padding:10px">${emptyMsg}</p>`;
   return {list,html};
 }
 function renderStdList(i){const r=stdList(i);const box=document.getElementById('srl-'+i);if(box)box.innerHTML=r.html;const c=document.getElementById('src-'+i);if(c)c.textContent=r.list.length+'개'}
