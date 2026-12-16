@@ -1620,12 +1620,15 @@ function mjGradeBlock(){
     K.forEach(k=>{const g=D.grades[k];if(!g)return;
       L.push(`■ ${g.label} (편성 ${g.hours}) — 평가: ${g.eval}`);
       L.push('  · 영역: '+Object.entries(g.areas).map(([a,b])=>a+'='+b).join(' / '));
+      if(g.perf)L.push('  · 2학기 평가: '+g.perf);
+      if(g.dacheum)L.push('  · '+g.dacheum);
       g.points.forEach(p=>L.push('  · '+p));
       L.push(`  · 단축수업 ${g.short} / 체험학습 ${g.trip}`);
     });
     L.push('- '+D.common.volunteer);
     L.push('- '+D.common.subjects+'. '+D.common.rule);
     L.push('- 단축수업: '+D.common.shortdays);
+    if(D.common.dacheum)L.push('- 다채움 기초학력: '+D.common.dacheum);
     L.push('- 규칙: 위는 이 학교 2026학년도 실제 자료에서 확인된 기준이다. 6학년은 위 2학기 실제 평가계획·협의록을 먼저 따르고, 1~5학년은 위 영역·주안점 밖의 평가요소나 활동을 지어내지 않는다. 확인되지 않은 날짜·분량은 "학년 협의회·학교 학사일정 확인"으로 남긴다.');
     return L.join('\n');
   }catch(e){return ''}
@@ -1639,16 +1642,48 @@ function mjGradeRefHTML(){
       return `<div class="box2" style="margin-top:8px;background:var(--bg)">
         <h4 style="margin:0">${esc(g.label)} <span class="note">편성 ${esc(g.hours)} · ${esc(g.eval)}</span></h4>
         <ul style="margin:8px 0 0 18px;padding:0;line-height:1.55">${areas}${pts}</ul>
+        ${g.perf?`<p class="note" style="margin:6px 0 0"><b>2학기 평가</b> ${esc(g.perf)}</p>`:''}
+        ${g.dacheum?`<p class="note" style="margin:2px 0 0"><b>기초학력</b> ${esc(g.dacheum)}</p>`:''}
         <p class="note" style="margin:6px 0 0">${esc(g.short)} · ${esc(g.trip)}</p></div>`}).join('');
     return `<div class="box2" id="mjGradeBox" style="margin-top:10px">
       <details><summary style="cursor:pointer"><b>📚 2026 명지초 ${esc(mjGradeLabel())} 참고 기준</b> <span class="note">${esc(D.meta.built)} 확인 · 부서 폴더·학년 평가 협의록 실자료</span></summary>
       <p class="note" style="margin:8px 0 0">AI 문장을 만들 때 이 학년 기준이 함께 전달돼요. 학년을 다시 고르면 그 학년 기준으로 바뀝니다.</p>
       ${rows}
       <p class="note" style="margin:8px 0 0">${esc(D.common.volunteer)} · ${esc(D.common.shortdays)}</p>
+      ${D.common.dacheum?`<p class="note" style="margin:4px 0 0">${esc(D.common.dacheum)}</p>`:''}
       <p class="note" style="margin:4px 0 0">${esc(D.common.subjects)}. ${esc(D.common.rule)}.</p>
       </details></div>`;
   }catch(e){return ''}
 }
+
+/* ── 2026-12-16 추가: 2학기 수행평가 실제 구조·12월 다채움 기준점수·학폭 기재 기준 ── */
+(function(){
+  const P={
+    '1':'수행평가 8회 — 구술·발표+관찰, 서술형, 실기 / 9월 2 · 10월 4 · 11월 4 · 12월 1회',
+    '2':'수행평가 13회 — 서답형·서술형·실기·관찰 / 9월 2 · 10월 4 · 11월 3 · 12월 5회',
+    '3':'수행평가 21회 — 관찰·보고서·서답형·서술형·실기·포트폴리오 / 9월 5 · 10월 6 · 11월 4 · 12월 6회',
+    '4':'수행평가 23회 — 실기 4회, 서술형·서답형, 서술논술, 보고서+관찰 / 9월 5 · 10월 4 · 11월 4 · 12월 4회',
+    '5':'수행평가 — 평가계획 문서 하나에 기준안까지 포함(별도 기준안 없음) / 관찰·서술형·서답형·보고서·논술·실기, 9월 8 · 12월 6회',
+    '6':'수행평가 19회 — 서술형 5·서답형 4·서술논술 2·실기관찰 2·보고서관찰 / 9월 5 · 10월 7 · 11월 4 · 12월 3회'
+  };
+  const DC={
+    '1':'12월 다채움 기준점수 — 국어 14 · 수학 14',
+    '2':'12월 다채움 기준점수 — 국어 13 · 수학 15',
+    '3':'12월 다채움 기준점수 — 국어 15 · 수학 13 · 영어 14 · 사회 15 · 과학 14',
+    '4':'12월 다채움 기준점수 — 국어 16 · 수학 14 · 영어 14 · 사회 14 · 과학 12',
+    '5':'12월 다채움 기준점수 — 국어 14 · 수학 14 · 영어 15 · 사회 13 · 과학 14',
+    '6':'12월 다채움 기준점수 — 국어 14 · 수학 14 · 영어 15 · 사회 12 · 과학 14'
+  };
+  Object.keys(P).forEach(k=>{const g=MJ_GRADE_2026.grades[k];if(g){g.perf=P[k];g.dacheum=DC[k];}});
+  MJ_GRADE_2026.common.dacheum='다채움은 3월 진단 · 6월 향상도 · 9월 진단 · 12월 향상도로 봄. 기준점수 이상이면 도달(예: 기준 14 → 13까지 미도달). 미도달자는 학기별 학습지원대상학생 명단에 넣고 과목 중복자는 중복 제외로 셈. 6학년은 12.22 총괄평가 뒤 다채움에서 중1 기초학력 검사지를 인쇄해 풀이·확인.';
+  try{
+    const g6=MJ_GRADE_2026.grades['6'];
+    if(g6&&g6.points&&!g6.points.some(x=>x.indexOf('12월 4주')>=0)){
+      g6.points.push('12월 4주 주안(12월 협의): 과학을 3주로 옮기고 수학 2시간을 줄임, 12.22 총괄평가(국·영·수 1~3교시) 뒤 다채움 중1 기초학력 검사지 풀이·확인');
+    }
+  }catch(e){}
+})();
+
 const MJ_2026_CLUBS={"1학기":["가가볼","그림 동아리","내일아트부","레고와 보드게임 동아리","영화 동아리","줄넘기 동아리","축구","카프라 동아리","토론 동아리","티볼 동아리A","티볼 동아리B","플로깅 동아리A","플로깅 동아리B"],"2학기":["경찰과 도둑","네일아트","미스터리 동아리","줄넘기","축구A","축구B","카프라","티볼 동아리A","티볼 동아리B","플로깅A","플로깅B"]};
 const MJ_2026_CCE_NEW={"자율·자치활동":["국립중앙박물관 현장체험학습","해피바이러스 축제 부스 운영","축제 홍보 포스터·영상 제작","졸업 영상 제작","환경 프로젝트(플로깅)","진로 소논문 발표","전교학생회 임원 선거","배움공책·글친구·필사노트"],"동아리활동":["경찰과 도둑","네일아트","미스터리 동아리","줄넘기","축구A","축구B","카프라","티볼 동아리A","티볼 동아리B","플로깅A","플로깅B"],"진로활동":["충북진로교육원 진로체험","진로 소논문 발표","진로 연계 자기이해 교육"]};
 /* ---------- 창체 참고 예시 문장 풀 (2026 평어 한글파일 5건, 정제본) ---------- */
@@ -2124,7 +2159,7 @@ function dropZone(zone,input,fn){
 /* ---------- AI ---------- */
 /* Gemini Canvas(gemini.google.com 공유 앱) 안에서는 API 키 없이(apiKey="") Gemini를 호출할 수 있음.
    Canvas에서 다른 모델 이름을 써야 하면 아래 CANVAS_MODEL 한 줄만 바꾸면 됨. */
-const APP_VER='2026.12.16-5';
+const APP_VER='2026.12.16-6';
 const CANVAS_MODEL=window.__CANVAS_MODEL||'gemini-3-flash-preview';
 /* 캔버스의 키 없는 호출은 그때그때 캔버스가 허용한 모델 하나만 돼요. 안 되면 아래 순서로 낮은 모델까지 차례로 시도해요. */
 const CANVAS_FALLBACK=[CANVAS_MODEL,'gemini-3-flash-preview','gemini-2.5-flash-preview-09-2025','gemini-2.5-flash-preview-05-20','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite-preview','gemini-3.5-flash','gemini-2.0-flash'].filter((x,i,a)=>x&&a.indexOf(x)===i);
@@ -2920,7 +2955,7 @@ function renderBeh(){
   const sel=Object.entries(b.t||{}).filter(([,v])=>v);
   const groups=[...TRAIT_GROUPS,...(S.customTraits.length?[['내가 추가한 특성',S.customTraits]]:[])];
   const lg=logsOf(S.behSel);
-  $('#behPanel').innerHTML=`${cbPoints('beh')}<div class="row between"><h3>${M?(multi.size?`${multi.size}명 선택: ${T.join(', ')}`:'번호를 여러 개 눌러 고르세요'):`${S.behSel}번 학생`}</h3><span class="note">${M?'특성을 누르면 고른 학생 모두에게 같은 값이 들어가요':`강점 ${sel.filter(x=>x[1]===1).length} · 성장 필요 ${sel.filter(x=>x[1]===-1).length}`}</span></div>
+  $('#behPanel').innerHTML=`${cbPoints('sv')}${cbPoints('beh')}<div class="row between"><h3>${M?(multi.size?`${multi.size}명 선택: ${T.join(', ')}`:'번호를 여러 개 눌러 고르세요'):`${S.behSel}번 학생`}</h3><span class="note">${M?'특성을 누르면 고른 학생 모두에게 같은 값이 들어가요':`강점 ${sel.filter(x=>x[1]===1).length} · 성장 필요 ${sel.filter(x=>x[1]===-1).length}`}</span></div>
   <div class="row" style="margin-top:6px"><input type="text" id="traitFind" placeholder="특성 찾기 (예: 경청) · Enter로 바로 선택" style="max-width:300px"><span class="note">현재 선택: ${sel.length?sel.map(([t,v])=>(v===1?'＋':'△')+esc(t)).join(' '):'없음'}</span></div>
   ${groups.map(([g,list])=>`<div style="margin-top:10px" class="tgroup"><div class="note" style="font-weight:700;margin-bottom:4px">${esc(g)}</div><div class="row" style="gap:6px">${list.map(chip).join('')}</div></div>`).join('')}
   <div class="row" style="margin-top:10px"><input type="text" id="traitNew" placeholder="특성 직접 추가 (예: 동물 사랑)" style="max-width:280px"><button class="btn sm" data-act="traitAdd">추가</button>${S.customTraits.length?'<button class="btn sm ghost warn" data-act="traitClear">추가한 특성 지우기</button>':''}</div>
@@ -3919,6 +3954,13 @@ const CB_POINTS={
   "부정적 행동특성에 <b>'변화 가능성'을 반드시 함께 쓰는 규정은 2026년 삭제</b>. 대신 구체적 행동·상황이 드러나게.",
   "누가기록 여부·방법은 <b>학교장</b>이 정함(충북은 학업성적관리위원회 심의). 안 해도 되지만 부정적 내용은 근거를 남기는 것을 권장.",
   "6학년(4~6학년) 학교폭력 조치 중 제1·2·3·7호는 행발에 조치결정일과 함께 — 앱 문장에 섞지 말고 나이스에 직접."]},
+ sv:{t:'학교폭력 조치 기재 — 2026 기준',ref:'충북 지침 제15조 · 2026 학교폭력 사안처리 A to Z · 기재요령',items:[
+  "<b>기재 위치</b>: 1~3학년은 '학교폭력조치상황 관리'에 입력. <b>4~6학년(6학년 포함)</b>은 학적사항(제8호 전학) · 출결 특기사항(제4·5·6호) · 행발(제1·2·3·7호)에 나눠 입력.",
+  "<b>조치결정일</b>을 함께 적음. 행발에는 조치 사실만 담고, 앱이 만든 문장에 섞지 말고 나이스에서 직접 입력.",
+  "<b>제1~3호는 동일 학교급 1회 조건부 기재유보</b> 가능(초등은 조치일부터 3년 이내). 유보 뒤 같은 학교급에서 다른 학폭 조치를 받으면 이전 유보분까지 기재.",
+  "이행기간 안에 조치를 이행하지 않으면 기재되고, 나중에 이행해도 기재 내용은 유지됨.",
+  "<b>삭제</b>는 전담기구 심의(담임 의견서·가해학생 자기 의견서·피해학생 동의서) → 학업성적관리위원회 정정 → 최종 보고 순서. 조치사항 관리대장은 졸업 후 4년 보존.",
+  "2026 개정: 장애학생·보호자가 요청하면 심의위는 특수교육·장애인 전문가 의견을 들어야 함. 2027.1.1.부터 5월 넷째 월요일은 학교폭력예방의 날(그 주간이 예방주간)."]},
  cce:{t:'충북 2026 창체 체크포인트',ref:'충북 지침 제13조 · 연수 p.39~43, p.116~127',items:[
   "<b>이수시간 입력 금지</b> — 'OO시간' 대신 활동 내용·참여도·행동의 변화로.",
   "자율·자치 행사명은 <b>다모임 · 해피바이러스 축제(2026.10.20.) · 공동체 놀이 · 진로 소논문 쓰기 · 학년 체육 행사</b>. '대회'·'대결' 표현은 쓰지 않음.",
