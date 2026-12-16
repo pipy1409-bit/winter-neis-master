@@ -2124,7 +2124,7 @@ function dropZone(zone,input,fn){
 /* ---------- AI ---------- */
 /* Gemini Canvas(gemini.google.com 공유 앱) 안에서는 API 키 없이(apiKey="") Gemini를 호출할 수 있음.
    Canvas에서 다른 모델 이름을 써야 하면 아래 CANVAS_MODEL 한 줄만 바꾸면 됨. */
-const APP_VER='2026.12.16-4';
+const APP_VER='2026.12.16-5';
 const CANVAS_MODEL=window.__CANVAS_MODEL||'gemini-3-flash-preview';
 /* 캔버스의 키 없는 호출은 그때그때 캔버스가 허용한 모델 하나만 돼요. 안 되면 아래 순서로 낮은 모델까지 차례로 시도해요. */
 const CANVAS_FALLBACK=[CANVAS_MODEL,'gemini-3-flash-preview','gemini-2.5-flash-preview-09-2025','gemini-2.5-flash-preview-05-20','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite-preview','gemini-3.5-flash','gemini-2.0-flash'].filter((x,i,a)=>x&&a.indexOf(x)===i);
@@ -2415,7 +2415,7 @@ function mjEvalHTML(s){
     if(plan){
       const items=plan.map(x=>`<li><b>${esc(x.month)} · ${esc(x.unit)}</b> — [${esc(x.area)}] ${esc(x.name)}<br><span class="note">${esc(x.std.replace(/\n/g,' / '))} · ${esc(x.method)}</span></li>`).join('');
       return `<div class="box2" id="mjEvalBox" style="margin-top:10px;background:var(--bg)">
-      <div class="row between" style="gap:8px;flex-wrap:wrap"><h4 style="margin:0">📋 2026 명지초 6학년 2학기 실제 평가계획 <span class="note">${esc(P.meta.built)} 확인 · 1 평가 폴더 실자료</span></h4>
+      <div class="row between" style="gap:8px;flex-wrap:wrap"><h4 style="margin:0">📋 2026 명지초 6학년 2학기 실제 평가계획 <span class="badge">6학년 기준</span> <span class="note">${esc(P.meta.built)} 확인 · 1 평가 폴더 실자료</span></h4>
       <button class="btn sm pri" data-act="mjEval2" data-subj="${esc(nm)}">이 평가계획으로 평가요소 채우기</button></div>
       <ul style="margin:8px 0 0 18px;padding:0;line-height:1.55">${items}</ul>
       <p class="note" style="margin:6px 0 0">${esc(P.notes[nm]||'')}</p>
@@ -2424,7 +2424,7 @@ function mjEvalHTML(s){
     </div>`;
     }
     return `<div class="box2" id="mjEvalBox" style="margin-top:10px;background:var(--bg)">
-    <h4 style="margin:0">📋 2026 명지초 6학년 2학기 실제 평가계획 <span class="note">${esc(P.meta.built)} 확인 · 1 평가 폴더 실자료</span></h4>
+    <h4 style="margin:0">📋 2026 명지초 6학년 2학기 실제 평가계획 <span class="badge">6학년 기준</span> <span class="note">${esc(P.meta.built)} 확인 · 1 평가 폴더 실자료</span></h4>
     <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><select id="mjEvalSubj" style="width:8em">${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select><button class="btn sm pri" data-act="mjEval2">그 과목 평가요소 불러오기</button><button class="btn sm" data-act="mjEval2All">10과목 모두 불러오기</button></div>
     <p class="note" style="margin:6px 0 0">현재 과목 <b>${esc(s.name)}</b>은(는) 2학기 평가계획에 없어요. 위에서 과목을 골라 불러오거나 10과목을 한 번에 채울 수 있어요.</p>
     <details style="margin-top:8px"><summary class="note" style="cursor:pointer">🏫 학교자율시간 온작품읽기 성취기준 5개 불러오기</summary>
@@ -2530,6 +2530,7 @@ function renderSubj(){
   const miss=s.els.map((e,ei)=>{const seen={};s.lv.forEach(l=>parseNums(e.levels[l]).forEach(n=>{if(seen[n])dupWarn.push(`요소${ei+1} ${n}번`);seen[n]=l}));return nums(S.nStu).filter(n=>!seen[n]&&!isOut(n))});
   const subjOpts=[['','전체보기'],...Object.entries(SUBJ_CODE).map(([n,c])=>[c,n])];
   $('#subjEditor').innerHTML=`<div class="row between"><h2>${esc(s.name)}</h2><div class="row"><button class="btn sm" data-act="subjRename">과목명 바꾸기</button><button class="btn sm warn" data-act="subjDel">과목 삭제</button></div></div>
+  ${S.grade!=='56'?`<p class="note" style="margin:8px 0 0;color:#8a4b2a">⚠️ 위 ‘2026 명지초 6학년 2학기 실제 평가계획’은 6학년 자료예요. ${esc(mjGradeLabel())} 문장을 만들 때는 아래 ‘2026 명지초 ${esc(mjGradeLabel())} 참고 기준’을 함께 보고, 6학년 평가요소는 넣지 마세요.</p>`:''}
   ${mjEvalHTML(s)}
   ${mjGradeRefHTML()}
   ${cbPoints('subj')}
