@@ -3898,6 +3898,7 @@ function renderSubj(){
   const s=subj();applySubjTarget(s);let dupWarn=[];
   const miss=s.els.map((e,ei)=>{const seen={};s.lv.forEach(l=>parseNums(e.levels[l]).forEach(n=>{if(seen[n])dupWarn.push(`요소${ei+1} ${n}번`);seen[n]=l}));return nums(S.nStu).filter(n=>!seen[n]&&!isOut(n))});
   const subjOpts=[['','전체보기'],...Object.entries(SUBJ_CODE).filter(([n])=>subjInBand(n)).map(([n,c])=>[c,n])];
+  try{(s.els||[]).forEach((_,i)=>{try{kbStdQueue(i)}catch(e){}})}catch(e){}
   $('#subjEditor').innerHTML=subjBoardHTML('subjPick')+`<div class="row between"><h2>${esc(s.name)}</h2><div class="row"><button class="btn sm" data-act="subjRename">과목명 바꾸기</button><button class="btn sm warn" data-act="subjDel">과목 삭제</button></div></div>
   ${S.grade!=='56'?`<p class="note" style="margin:8px 0 0;color:var(--amber)">⚠️ 위 ‘2026 명지초 6학년 2학기 실제 평가계획’은 6학년 자료예요. ${esc(mjGradeLabel())} 문장을 만들 때는 아래 ‘2026 명지초 ${esc(mjGradeLabel())} 참고 기준’을 함께 보고, 6학년 평가요소는 넣지 마세요.</p>`:''}
   ${mjEvalHTML(s)}
