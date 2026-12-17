@@ -4788,7 +4788,8 @@ function syncGauges(root){
     const over=(bmax&&b>bmax)||(cmax&&c>cmax);
     const near=!over&&((bmax&&b/bmax>=.9)||(cmax&&c/cmax>=.9));
     g.classList.toggle('over',!!over);g.classList.toggle('near',!!near);
-    g.innerHTML=gaugeInner(ta.value,bmax,cmax);
+    const _in=gaugeInner(ta.value,bmax,cmax);
+    g.innerHTML=g.classList.contains('sm')?_in.split('<div class="bar">')[0]:_in;
   });
 }
 
