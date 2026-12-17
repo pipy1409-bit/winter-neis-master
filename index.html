@@ -897,6 +897,7 @@ table.bkt .hit{background:var(--redbg);border-radius:4px;padding:0 2px}
       <div><h2>교과 결과</h2><p class="lead">학생 번호별로 평가요소 문장이 묶여 나와요. 마음에 안 드는 문장은 <b>다시</b>로 그 학생 것만 새로 만들 수 있어요. 고친 뒤 <b>임시 저장소로 합치기</b>를 누르면 학생마다 한 개의 평어로 합쳐져요. AI 문장은 초안이니 꼭 읽고 고쳐 주세요.</p></div>
     </div>
     <div class="row" id="resChips" style="margin:4px 0 10px"></div>
+    <div id="resBoard"></div>
     <div class="row">
       <button class="btn pri" data-act="merge">임시 저장소로 합치기</button>
       <button class="btn" data-act="resXlsx">엑셀 저장</button>
@@ -3919,7 +3920,7 @@ function subjBoardHTML(act){act=act||'resPick';
 function renderRes(){
   renderChips('#resChips','resPick');
   const s=subj();applySubjTarget(s);const R=S.results[s.name];const M=S.merged[s.name];
-  if(!R){$('#resBody').innerHTML=`<p class="note">아직 생성한 문장이 없어요. <b>교과평가 설정</b>에서 AI 평가 문장 생성하기를 눌러 주세요.</p>`;return}
+  if(!R){const _rb0=document.getElementById('resBoard');if(_rb0)_rb0.innerHTML=subjBoardHTML('resPick');$('#resBody').innerHTML=`<p class="note">아직 생성한 문장이 없어요. <b>교과평가 설정</b>에서 AI 평가 문장 생성하기를 눌러 주세요.</p>`;return}
   const ids=Object.keys(R).sort(keySort);const numIds=ids.filter(k=>/^\d+$/.test(k));
   const avg=M&&numIds.length?numIds.reduce((a,n)=>a+[...(M[n]||'')].length,0)/numIds.length:0;
   const T=s.tlen||{};const oor=M&&(T.min||T.max)?numIds.filter(n=>M[n]&&outOfRange(M[n],T)):[];
@@ -3935,7 +3936,8 @@ function renderRes(){
         <div>${slots}</div>
         ${isNum?`<div class="mergedcol"><h4>합친 평어 ${M?'':'— 임시 저장소로 합치기를 누르세요'}</h4>${M?`<textarea class="out" rows="4" data-merged="${n}">${esc(M[n]||'')}</textarea>${cbar(M[n]||'',T.min||0,T.max||0,capOf('subj'))}<div class="prSlot" data-pr="${esc(n)}">${liveSlot(M[n]||'')}</div>`:'<span class="note">합치면 여기에서 바로 고칠 수 있어요.</span>'}</div>`:'<div class="mergedcol"><h4>번호 없이 만든 문장</h4><span class="note">합치기·나이스 입력에서 빠져요. 필요한 학생에게 복사해 쓰세요.</span></div>'}
       </div></div>`}).join('');
-  $('#resBody').innerHTML=subjBoardHTML('resPick')+fixCardHTML(s)+lenBar+cmpHTML(s)+`<div class="rlist">${cards}</div>
+  const _rb=document.getElementById('resBoard');if(_rb)_rb.innerHTML=subjBoardHTML('resPick');
+  $('#resBody').innerHTML=fixCardHTML(s)+lenBar+cmpHTML(s)+`<div class="rlist">${cards}</div>
    ${M?`<p class="note" style="margin-top:10px">카운터는 자·바이트·줄을 실시간으로 보여 줘요(한글 1자=3바이트). 목표 분량은 위 계산, 바이트 상한은 진행 현황 탭의 '글자·바이트 기준 정하기'에서 정해요.</p>`:''}`;
   // 텍스트는 값으로 넣어 XSS·줄바꿈 손실을 막는다
   document.querySelectorAll('#resBody textarea[data-part]').forEach(t=>{const n=t.dataset.part,i=+t.dataset.i;const x=((S.results[s.name]||{})[n]||[])[i];if(x){t.value=x.text||'';const box=t.parentElement.querySelector('.prSlot');if(box)box.innerHTML=liveSlot(x.text||'')}});
