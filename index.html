@@ -3904,7 +3904,7 @@ function fixCardHTML(s){const f=fixSummary(s);if(!f)return '';
   return `<div class="fixcard" id="fixCard-subj">
    <div class="row between" style="gap:10px;flex-wrap:wrap"><div><b>⚡ 문체 일괄 교정</b> <span class="note">점검에 걸린 학생만, 걸린 부분만 한 번에 고쳐요 (지금 글은 버전 기록에 남아 ↶로 되돌릴 수 있어요)</span></div>
      <span class="note">걸린 학생 <b>${f.students}명</b> · 지적 <b>${f.places}곳</b></span></div>
-   <div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap">${chips}</div>
+   <div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap">${chips}<span class="note" style="align-self:center">같은 낱말 반복 같은 참고 수준도 함께 세요</span></div>
    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button class="btn pri" data-act="bulk" data-w="subj" data-m="flagged">⚡ ${f.students}명 문체 한 번에 교정</button><button class="btn sm ghost" data-act="resCheck">점검·AI 검토로 자세히 보기</button><span class="prog" id="fixProg-subj"></span></div></div>`}
 /* 교과·학년 진행 현황 — 과목마다 학년 기준·평가요소·학생·생성·점검 상태를 한 줄로 */
 function subjBoardHTML(act){act=act||'resPick';
