@@ -1341,7 +1341,7 @@ ${LV_LADDER.map(r=>`- ${r[0]}: 부사 ${r[1]} / 동사 ${r[2]} / 태도 ${r[3]}`
    1~2학년은 절이 3개까지 이어지는 긴 문장을 쓰므로 +5자만 얹고, 5~6학년은 학교 기준(압축된 짧은 문장)을 그대로 씀. */
 function bandAdj(){try{return (window.__GRADE_BAND||'56')==='12'?5:0}catch(e){return 0}}
 function lvLenBands(la,lb){const a=Math.max(15,+la||45),b=Math.max(a+5,+lb||65),adj=bandAdj();
-  return {hi:[b+adj,b+adj+8],ok:[a+adj,b+adj],mid:[Math.max(18,a+adj-5),Math.max(24,b+adj-8)],lo:[Math.max(15,a+adj-12),Math.max(20,a+adj+2)]}}
+  return {hi:[Math.max(a+adj+4,b+adj-4),b+adj+4],ok:[a+adj,b+adj],mid:[Math.max(18,a+adj-6),Math.max(24,b+adj-8)],lo:[Math.max(15,a+adj-12),Math.max(20,a+adj+1)]}}
 function lvLenLine(la,lb){const L=lvLenBands(la,lb);
   return `최상 ${L.hi[0]}~${L.hi[1]}자 · 상 ${L.ok[0]}~${L.ok[1]}자 · 중 ${L.mid[0]}~${L.mid[1]}자 · 하 ${L.lo[0]}~${L.lo[1]}자`}
 function lvLenHtml(la,lb){return ` · 수준별 <b>${lvLenLine(la,lb)}</b>`}
