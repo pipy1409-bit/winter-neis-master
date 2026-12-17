@@ -794,6 +794,7 @@ table.bkt .hit{background:var(--redbg);border-radius:4px;padding:0 2px}
     <div class="row">
       <button class="btn pri" data-act="merge">임시 저장소로 합치기</button>
       <button class="btn" data-act="resXlsx">엑셀 저장</button>
+      <button class="btn" data-act="resCsv" title="문수네집과 같은 번호,수준/유형,내용 형식의 CSV">문수네집 CSV</button>
       <button class="btn" data-act="resCopy">번호순 전체 복사</button>
       <button class="btn" data-act="resCheck">점검·AI 검토</button>
     </div>
@@ -1307,8 +1308,19 @@ function sentenceRanges(text){
   if(s<text.length&&text.slice(s).trim())out.push([s,text.length]);
   return out.map(([a,b])=>{while(a<b&&/\s/.test(text[a]))a++;return [a,b]}).filter(([a,b])=>b>a);
 }
+/* 학년군별 어휘 지침 — 프롬프트에 그대로 넣어 단어 선택을 학년 눈높이에 맞춤 (2026.12.17) */
+const GRADE_VOCAB={
+ '12':{name:'1~2학년(저학년)',ban:'성찰, 논리적, 탐구, 역량, 의사결정, 비판적, 지속가능, 함양, 정립, 분석, 추론, 종합, 적용, 구현, 메타인지, 주도적, 극대화, 최적화',
+   good:'차례를 지키며, 사이좋게 활동함, 바르게 쓰고 읽음, 고마운 마음을 전함, 모양을 만들어 나타냄, 친구와 함께 놀이함, 끝까지 해 봄, 낱말을 소리 내어 읽음, 손을 들어 말함'},
+ '34':{name:'3~4학년(중학년)',ban:'성찰, 역량, 비판적, 지속가능, 함양, 정립, 극대화, 메타인지, 주도적, 패러다임, 담론',
+   good:'자료를 찾아 정리함, 실험 도구를 바르게 다룸, 의견을 나누며 해결함, 관찰한 내용을 기록함, 조사한 것을 표로 나타냄, 만든 작품을 소개함, 모둠에서 맡은 일을 해냄'},
+ '56':{name:'5~6학년(고학년)',ban:'탁월, 완벽, 최고, 최상, 우수하, 뛰어남, 뛰어나, 정교하게, 매우 잘, 극대화, 최적, 훌륭, 압도적, 눈부신, 아름답게, 가치를 정립함, 성찰함, 다각도로, 논리적으로 설명함, 효과적으로 연결, 체계적으로 분석, 조화롭고 아름답게, 명확히 이해하고, 핵심임을, 깊이 있게, 지식 공유 활동, 미래가치',
+   good:'낱말의 뜻을 찾아 읽음, 자료를 비교하여 정리함, 근거를 들어 설명함, 친구(급우)와 의견을 나눠 해결함, 스스로 계획을 세워 해냄, 결과를 확인하고 고쳐 씀'}
+};
+
 const RULES=[
  {id:'ban',sev:1,label:'기재 금지 사항',ref:'p.18~19, p.100'},
+ {id:'gradevocab',sev:2,label:'학년 눈높이에 어려운 말',ref:'학년군 어휘 지침'},
  {id:'end',sev:1,label:'명사형 종결 아님',ref:'p.30'},
  {id:'bullet',sev:1,label:'문단 구분 기호·번호',ref:'p.30'},
  {id:'max',sev:1,label:'바이트 상한 초과',ref:'p.150'},
@@ -1352,7 +1364,7 @@ const RULES=[
  {id:'expect',sev:3,label:"앞날 문장 2개 이상",ref:'스타일 가이드'}
 ];
 const EN_OK=['CEO','PD','UCC','IT','POP','CF','TV','PAPS','SNS','PPT','AI'];
-const AITONE=/(을 통해|를 통해|이를 바탕으로|뿐만 아니라|나아가|아울러|다양한|깊이 있게|능동적으로|역량을 (?:함양|기름|길러|키움|발휘)|고찰|파급 효과|상관관계|개진|도출|함양|이바지|동료|일목요연|다각도|다각적|광범위한|체계적으로|효과적으로|설득력 있|솔선수범|신뢰를 얻음|인정받음|의미 있는|진정성|남다른|인상적|모습을 보임|모습이 돋보임)/g;
+const AITONE=/(을 통해|를 통해|이를 바탕으로|뿐만 아니라|나아가|아울러|다양한|깊이 있게|능동적으로|역량을 (?:함양|기름|길러|키움|발휘)|고찰|파급 효과|상관관계|개진|도출|함양|이바지|동료|일목요연|다각도|다각적|광범위한|체계적으로|효과적으로|설득력 있|솔선수범|신뢰를 얻음|인정받음|의미 있는|진정성|남다른|인상적|모습을 보임|모습이 돋보임|정교하게|명확히 이해|명확하게 설명|가치를 정립|지식 ?공유 활동|미래 ?가치|핵심임을|조화롭고 아름답게)/g;
 const FABW=/(보고서|로드맵|플랫폼|게시판|멀티미디어|시뮬레이션|홍보 자료|교육 자료|포스터|리플릿|카드 ?뉴스|칭찬 카드|회의록|안내판|소프트웨어|[가-힣]{2,} 담당|학급 대표|학년 대표|전교 대표|발표 시간)/g;
 const BANS=[
  [/(TOEIC|TOEFL|TEPS|HSK|JPT|JLPT|DELF|DALF|TORFL|DELE|토익|토플|텝스|한자\s?능력\s?검정|한자\s?급수|실용\s?한자|상공회의소\s?한자|어학\s?시험)/g,'공인어학시험 기재 불가 (p.18)'],
@@ -1388,8 +1400,17 @@ const PRAISE=[
  [/(극대화|극대화하)/g,'극대화',2],
  [/(최적화|최적의|최적으로|최적임)/g,'최적',2],
  [/(감동적)/g,'감동적',3],
- [/(뛰어나|뛰어난|뛰어남)/g,'뛰어나다',3],
- [/(논리적)/g,'논리적',3,true]
+ [/(뛰어나|뛰어난|뛰어남)/g,'뛰어나다',2],
+ [/(논리적)/g,'논리적',2],
+ /* 문수네집 자동 생성기에서 새어 나온 과한 칭찬·추상 표현 (2026.12.17 학년 지침) */
+ [/(최상위|최상급|최상의|최상임)/g,'최상',2],
+ [/(우수하|우수한|우수함)/g,'우수하다',2],
+ [/(훌륭하|훌륭한|훌륭함)/g,'훌륭하다',2],
+ [/(정교하|정교한|정교함|정교하게)/g,'정교하다',2],
+ [/(매우 잘|아주 잘|무척 잘)/g,'매우 잘',2],
+ [/(아름답|아름다운|아름답게)/g,'아름답다',2],
+ [/(가치를 정립|성찰하|성찰함|지식 ?공유 활동|미래 ?가치|핵심임을)/g,'추상적 미사여구',2],
+ [/(다각도로|다각적으로|효과적으로 연결|체계적으로 분석|명확히 이해|명확하게 설명|깊이 있게 조사)/g,'AI식 부사',2]
 ];
 const PRAISE_ACT=/(설명|발표|분석|비교|정리|서술|추론|토의|토론|질문|근거|풀이|해결|구성|활용|적용|표현|작성|기록|관찰|실험|찾아|살펴|제시|평가|분류|계획|만들|그리|읽|말하|이야기|고치|다듬|풀|쓰|씀)/;
 /* 한글 맞춤법·띄어쓰기 — 자주 틀리는 말 (→ 바로잡을 말) */
@@ -1407,7 +1428,7 @@ const JOSA_SKIP_GA=['국가','결과','효과','평가','증가','참가','물�
 const JOSA_SKIP_GWA=['교과','비교과','사과','과','삼과'];
 const JOSA_SKIP_EUN=['지은','보은','하은','나은','채은','서은','더나은'];
 /* 받침이 있어도 '는'이 맞는 동사·형용사 어간 (있는·없는·하는 차이) */
-const NEUN_STEM='하되있없않보받먹읽쓰만드배오서사지나두주맞찾담챙모돕듣말걸잡짓던안앉닫열접펼켜타입신벗끼싣심줍붙깨씻세끄펴짜빠낫굽눕덮웃씹';
+const NEUN_STEM='하되있없않보받먹읽쓰만드배오서사지나두주맞찾담챙모돕듣말걸잡짓던안앉닫열접펼켜타입신벗끼싣심줍붙깨씻세끄펴짜빠낫굽눕덮웃씹갖닿베뵈';
 const DOMAINS=[
  {name:'체육·운동',traits:['운동 능력'],kw:/(체육|운동(?!장)|달리기|축구|피구|줄넘기|신체 활동|스포츠|체력|경기(?=에서|를|에 ))/},
  {name:'음악',traits:['음악적 재능'],kw:/(노래|악기|리코더|합창|음악|연주|리듬)/},
@@ -1490,7 +1511,33 @@ function grmCheck(text,add){
   if(nom.length&&oth.length){const [a,b]=oth[0];add(a,b,'grm',`문장 끝이 명사형(~함·~임)과 서술형(~다·~요)으로 섞여 있어요 — 모두 '~함./~임.'로 통일`)}
 }
 /* '친구' → '급우' 용어 교정 (친구사랑 행사·교육명은 그대로) */
-function fixTerms(t){return String(t==null?'':t).replace(/친구(?!사랑)/g,'급우')}
+/* 문수네집식 AI투·과한 칭찬을 담백한 교사 관찰 문체로 되돌리는 후처리 (2026.12.17 학년 지침) */
+const TONE_FIX=[
+ [/조화롭고 아름답게/g,'어울리게'],[/조화롭게/g,'어울리게'],[/아름답게/g,'어울리게'],[/아름다운/g,'어울리는'],[/아름답/g,'어울리'],
+ [/지식 ?공유 활동/g,'공유 활동'],[/미래 ?가치/g,'앞으로의 쓰임'],
+ [/가치를 정립함/g,'가치를 생각해 봄'],[/가치를 정립/g,'가치를 생각'],
+ [/성찰함/g,'돌아봄'],[/성찰하고/g,'돌아보고'],[/성찰하며/g,'돌아보며'],[/성찰/g,'되돌아봄'],
+ [/다각도로/g,'여러 방향에서'],[/다각적으로/g,'여러 방향에서'],
+ [/논리적으로 /g,''],[/논리적인 /g,''],[/논리적 /g,''],
+ [/체계적으로 /g,'차례대로 '],[/효과적으로 /g,''],[/명확하게 /g,''],[/명확히 /g,''],
+ [/깊이 있게 /g,''],[/정교하게/g,'꼼꼼하게'],[/정교한/g,'꼼꼼한'],[/핵심임을/g,'중요함을'],
+ [/최상급/g,'높은 수준'],[/탁월하게/g,'잘'],[/탁월한/g,'좋은'],[/탁월함/g,'좋은 성과를 냄'],[/탁월/g,'좋음'],
+ [/매우 잘 /g,'잘 '],[/아주 잘 /g,'잘 '],[/무척 잘 /g,'잘 '],
+ [/매우 뛰어남/g,'잘 해냄'],[/무척 뛰어남/g,'잘 해냄'],[/매우 우수함/g,'좋은 성과를 냄'],
+ [/능력이 뛰어남/g,'능력을 잘 드러냄'],[/실력이 뛰어남/g,'실력을 잘 드러냄'],[/솜씨가 뛰어남/g,'솜씨를 잘 드러냄'],
+ [/뛰어난/g,'잘 드러나는'],[/뛰어나게/g,'잘'],[/뛰어남/g,'돋보임'],
+ [/우수하게/g,'잘'],[/우수한/g,'좋은'],[/우수함/g,'좋은 성과를 냄'],
+ [/훌륭하게/g,'잘'],[/훌륭한/g,'좋은'],[/훌륭함/g,'좋은 성과를 냄'],[/훌륭/g,'좋음'],
+ [/압도적/g,'두드러진'],[/눈부신/g,'눈에 띄는'],
+ [/완벽하게/g,'빈틈없이'],[/완벽히/g,'빈틈없이'],[/완벽한/g,'빈틈없는'],[/완벽함/g,'빈틈없음'],
+ [/다양한 /g,'여러 '],[/다양하게 /g,'여러 가지로 '],[/설득력 있게/g,'차근차근'],[/설득력 있는/g,'근거가 분명한'],
+ [/상관관계/g,'관계'],[/고찰/g,'생각'],[/함양/g,'기름'],[/파급 효과/g,'영향'],[/역량을 함양함/g,'힘을 기름'],
+ [/([가-힣]+)할 수 있음\./g,'$1함.'],[/할 수 있음\./g,'함.'],[/볼 수 있음\./g,'봄.'],[/쓸 수 있음\./g,'씀.'],[/될 수 있음\./g,'됨.']
+];
+function fixTone(t){let x=String(t==null?'':t);for(const [re,to] of TONE_FIX)x=x.replace(re,to);
+  return x.replace(/[ \t]{2,}/g,' ').replace(/\s+([,.])/g,'$1').replace(/,\s*,/g,',').replace(/\.\s*\./g,'.').trim()}
+/* '친구' → '급우' 용어 교정 (친구사랑 행사·교육명은 그대로) + 담백한 문체 후처리 */
+function fixTerms(t){return fixTone(String(t==null?'':t).replace(/친구(?!사랑)/g,'급우'))}
 function checkText(text,opt={}){
   const iss=[];const add=(s,e,id,msg,sv)=>iss.push({s,e,id,sev:sv||RULES.find(r=>r.id===id).sev,msg});
   let m;
@@ -1543,6 +1590,8 @@ function checkText(text,opt={}){
   {const reW=/([가-힣]*(?:길|기를) 바람|[가-힣]*(?:었|았|왔|였|했)으면 (?:함|좋겠음))/g;let q;while(q=reW.exec(text))add(q.index,q.index+q[0].length,'wish',`"${q[0]}" — 교사 입장 표현은 쓰지 않기`)}
   {let pos=0;text.split(/(?<=[.])\s+/).forEach(sen=>{const st=text.indexOf(sen,pos);pos=st+sen.length;const L=sen.replace(/\s/g,'').length;const cm=(sen.match(/,/g)||[]).length;if(L>75||cm>=2)add(st,st+sen.length,'slong',L>75?`한 문장 ${L}자 — 75자 안쪽으로, 두 활동이면 두 문장으로`:`쉼표 ${cm}개로 이어 붙임 — 두 문장으로 나누기`)})}
   {const ex=text.match(/(기대됨|할 것임|성장할 것임|넓어질 것임)/g)||[];if(ex.length>=2){const k=text.lastIndexOf(ex[ex.length-1]);add(k,k+ex[ex.length-1].length,'expect',`앞날 문장이 ${ex.length}개 — 학생당 1문장만`)}}
+  try{const band=(typeof window!=='undefined'&&window.__GRADE_BAND)||'56';const gv=(GRADE_VOCAB[band]||{}).ban;if(gv&&band!=='56'){
+    gv.split(/,\s*/).filter(w=>w.length>=2).forEach(w=>{let k=text.indexOf(w);while(k>=0){add(k,k+w.length,'gradevocab',`"${w}" — ${GRADE_VOCAB[band].name} 눈높이에 어려운 말이에요. 쉬운 우리말로 바꿔 주세요`);k=text.indexOf(w,k+1)}})}}catch(e){}
   const reS=/(이 학생은|학생은|학생이 |본 학생)/g;while(m=reS.exec(text))add(m.index,m.index+m[0].length,'subj','주어는 생략');
   const words=text.match(/[가-힣]{2,}/g)||[];const freq={};words.forEach(w=>{const st=w.replace(/(으로|에서|에게|하고|하며|하여|이며|이고|을|를|이|가|은|는|의|에|도|와|과|로|함|임)$/,'');if(st.length>=2)freq[st]=(freq[st]||0)+1});
   const stdTxt=(opt.stds||[]).join(' ');Object.entries(freq).filter(([w,n])=>n>=3&&!['활동','수업','학습'].includes(w)&&!stdTxt.includes(w)).forEach(([w,n])=>{const i=text.indexOf(w);add(i,i+w.length,'rep',`"${w}" ${n}회 반복`)});
@@ -1595,9 +1644,9 @@ if(typeof module!=='undefined')module.exports={checkEvidence,checkLevel,findSimi
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GB={
- '12':{label:'초등 1~2학년',len:'35~55',style:'아주 쉬운 어휘와 짧은 문장. "최적화, 메타인지, 주도적" 같은 어려운 한자어·전문 용어 금지. 그리기, 만들기, 놀이, 말하기 같은 활동 중심 표현.'},
- '34':{label:'초등 3~4학년',len:'40~60',style:'기초 학습 태도, 또래 관계, 기본 디지털 소양이 드러나는 쉬운 어휘. 지나치게 어려운 한자어는 피함.'},
- '56':{label:'초등 5~6학년',len:'45~65',style:'논리적 사고, 탐구, 의사소통, 리더십, 디지털 활용 능력 등 고학년 수준 어휘 허용.'}
+ '12':{label:'초등 1~2학년',len:'25~40',style:'아주 쉬운 생활 낱말과 짧은 문장(한 문장 30자 안팎). 한자어·추상어(성찰, 논리적, 탐구, 역량, 의사결정, 비판적, 지속가능, 함양, 정립, 분석, 추론) 금지. 놀이·생활 장면으로 씀: "차례를 지키며", "바르게 쓰고 읽음", "고마운 마음을 전함", "사이좋게 활동함", "모양을 만들어 나타냄".'},
+ '34':{label:'초등 3~4학년',len:'35~55',style:'관찰·조사·만들기 같은 구체적인 학습 활동 낱말(한 문장 40자 안팎). 고학년 추상어(성찰, 역량, 비판적, 지속가능, 함양, 정립, 극대화, 메타인지)는 지양. "자료를 찾아 정리함", "실험 도구를 바르게 다룸", "의견을 나누며 해결함".'},
+ '56':{label:'초등 5~6학년',len:'45~65',style:'고학년 수준 어휘를 쓰되 담백한 교사 관찰 문체로 씀. 과한 칭찬·AI투·추상 미사여구는 금지(명지초 6학년 기준).'}
 };
 const DEF_LV=['◎','○','△'];
 const LV_PRESETS=[['◎','○','△'],['잘함','보통','노력요함'],['상','중','하'],['매우잘함','잘함','보통','노력요함'],['매우잘함','잘함','보통','조금 노력요함','노력요함'],['도달','미도달']];
@@ -1615,7 +1664,7 @@ const SUBJ_CODE={'국어':'국','도덕':'도','사회':'사','수학':'수','�
 /* 6학년 1~5반 실측 분량 목표 (2026.12.15. 학교 점검표·1~5반 일람표) — [최소자, 최대자, 문장 수] */
 const SUBJ_LEN={'국어':[200,240,4],'사회':[200,240,4],'수학':[190,230,4],'과학':[200,240,4],'실과':[160,220,4],'체육':[200,230,4],'음악':[150,170,3],'미술':[130,160,3],'영어':[130,150,3],'온작품읽기':[75,95,1]};
 function subjTarget(name){try{const sl=schoolSubjLen(name);if(sl)return sl}catch(e){}return SUBJ_LEN[String(name||'').trim()]||null}
-function applySubjTarget(s){if(!s)return;if(!s.tlen||(!+s.tlen.min&&!+s.tlen.max)){const tg=subjTarget(s.name);if(tg)s.tlen={min:tg[0],max:tg[1]}}}
+function applySubjTarget(s){if(!s)return;if(!s.tlen||(!+s.tlen.min&&!+s.tlen.max)){const tg=subjTarget(s.name);if(tg&&(typeof S==='undefined'||!S||!S.grade||S.grade==='56'))s.tlen={min:tg[0],max:tg[1]}}}
 const CODE_SUBJ=Object.fromEntries(Object.entries(SUBJ_CODE).map(([a,b])=>[b,a]));
 const STYLE_DEF={subj:"작품 속 인물이 한 선택을 자신의 경험과 견주어 보고 그 까닭을 글로 정리함. 문장의 호응 관계를 알고 어색한 문장을 찾아 바르게 고쳐 씀. 주장에 대한 근거를 들어 글을 쓰고 인용한 자료의 출처를 밝히려고 노력함. 급우들이 궁금해하는 내용을 조사하여 짧은 영상으로 만들어 발표함.\n\n책을 읽고 알게 된 점을 자신의 생활과 연결하여 실천할 일을 정해 씀. 주어와 서술어가 맞지 않는 문장을 스스로 찾아 고침. 주장에 알맞은 근거를 골라 차례대로 글을 쓰고 인용한 책의 제목을 밝힘. 영상의 목적에 맞게 장면 순서를 정하고 자막을 넣어 내용을 전달함.",beh:"학습에 대한 의욕이 높아 매일 스스로 목표를 정하고 과제를 차근차근 수행함. 수업 시간에 교사의 설명과 급우들의 발표를 들으며 집중함. 학급에서 함께 정한 생활 규칙을 잘 지키며 교실 청소에 앞장섬. 도움이 필요한 급우에게 차분하고 친절하게 도움을 줌. 어려운 문제에 부딪혀도 끈기 있게 해결하며 수업 시간에 바른 자세를 유지함."};
 const STYLE_V7BEH="스스로 세운 계획에 따라 하루 일과를 지키며 규칙적으로 생활함. 맡은 일은 끝까지 마치려고 하며 책임감이 있음. 교실 규칙을 잘 지키고 1인 1역을 꾸준히 해냄. 어려운 문제를 만나면 차분히 다시 읽고 스스로 풀어 보려고 함. 급우와 의견이 다를 때 감정을 앞세우는 경우가 있어 상대의 말을 끝까지 듣는 연습이 필요함. 모둠 활동에서 급우의 생각을 들은 뒤 자신의 의견을 말하는 경험을 쌓도록 지도하고 있음.";
@@ -1638,6 +1687,15 @@ const MJ_ONJAK={"summary":"2026 명지초 6학년 학교자율시간은 '온작�
 /* ===== 2026 명지초 1~5학년(6학년 비교) 실제 참고 기준 — 2026-12-16 확인 ===== */
 const MJ_GRADE_2026={"meta": {"built": "2026-12-16", "sources": ["02 연구부 > 2026 연구 > 교수학습 및 평가계획 > 2학기 > 1~5학년 과정중심평가 협의록", "02 연구부 > 학년교육과정 > 1·3·4·5학년 교육과정(2학년은 2학기 교육과정 운영계획)", "02 연구부 > 연간시간운영 > 2026학년도 연간 시간 운영 결과 1~6학년(7.22)", "05 과학자치 > 2026 전교학생자치회 · 04 생활안전 > 2026. 안전", "2026. 명지초 행사 > 체험학습·수영 탭, 2026. 명지초 으쌰으쌰 3학년", "(초등)2022 개정 교육과정에 따른 성취수준(1~2·3~4·5~6학년군)", "탐구 질문과 함께하는 서·논술형 평가 도움자료(3~4·5~6학년군), 2025 탐구 질문으로 설계하는 국어과 수업·평가 도움자료", "2026학년도 충북 초등학교 범교과 학습 주제와 교과 교육과정 연결 맵핑자료", "2022 개정 교육과정 1~2학년군 수행평가 도움 자료(충북), 2025 초등 학생평가 계획", "다채움 기초학력 진단검사 교사용 온라인·오프라인 매뉴얼(2026.8.2)"]}, "grades": {"1": {"label": "1학년", "hours": "860시간", "eval": "국어·수학·바른생활·슬기로운생활·즐거운생활·창의적 체험활동·행동발달", "areas": {"국어": "듣기·말하기, 읽기, 매체", "수학": "도형과 측정, 변화와 관계 — 자료와 가능성은 1학년 교육과정에 없어 평가하지 않음", "통합": "바른생활·슬기로운생활·즐거운생활 2영역(각 2회, 모두 6회)", "창체": "자치(독서·전래놀이·수공예) 관찰"}, "points": ["진단활동 주간(3.3~13)에 한글·수·자기규제·소근육을 진단하고 그 결과로 한 해 지도 방향을 잡음", "국어 246시간에 한글 해득 34차시가 들어 있어 문장은 활동과 관찰 중심의 아주 쉬운 어휘로", "통합교과 중심이라 교과별 수행평가보다 놀이·활동 장면의 관찰 기록이 근거", "온작품읽기로 다양한 주인공을 만나고 학년 발표회로 꿈과 끼를 펼침"], "short": "12.21부터 4교시 단축", "trip": "6.11 제천안전체험관(112명)", "std": "1~2학년군 성취수준(2022 개정): 성취기준별·영역별 A/B/C(성취율 80·60·40%). 통합교과(바른생활·슬기로운생활·즐거운생활)와 국어·수학 중심, 영역별 성취수준은 지식·이해·과정·기능·가치·태도 범주.", "essay": "서·논술형 도움자료는 3~4·5~6학년군에 제공. 1~2학년은 충북 「2022 개정 교육과정 1~2학년군 수행평가 도움 자료」(국어·수학·통합교과, 학년-학기별 수행평가 계획·도구·채점기준표)를 참고.", "cross": "2026 충북 범교과 맵핑 1학년: 통합교과 중심(연결 169행 중 통합 147·국어 22) — 생활안전·기후위기 환경·다문화·약물·사이버 중독·보건·학교폭력 예방·인성."}, "2": {"label": "2학년", "hours": "884시간", "eval": "국어·수학·통합교과·창의적 체험활동·행동발달", "areas": {"국어": "읽기, 쓰기, 매체", "수학": "변화와 관계 필수", "통합": "2영역 6회(바른생활·슬기로운생활·즐거운생활에서 성취기준 선택)", "창체": "자율(독서·동시·수공예·축제·줄넘기)·동아리 — 행동발달은 누가기록 후 학년말 종합"}, "points": ["창의적 체험활동이 85시간으로 가장 적음(1학년 102) — 창체 활동 수를 과하게 늘리지 않음", "1학년 연계 한글·수해력 보충이 학년 초 중심", "학년말 단축수업이 없어 2월까지 정상 시간표로 운영", "2학년 교육과정 제출본이 없어 2학기 운영계획으로 확인한 내용임"], "short": "단축 없음(정상 운영)", "trip": "4.27 제천안전체험관(105명)", "std": "1~2학년군 성취수준(2022 개정): 성취기준별·영역별 A/B/C(성취율 80·60·40%). 통합교과(바른생활·슬기로운생활·즐거운생활)와 국어·수학 중심, 영역별 성취수준은 지식·이해·과정·기능·가치·태도 범주.", "essay": "서·논술형 도움자료는 3~4·5~6학년군에 제공. 1~2학년은 충북 「2022 개정 교육과정 1~2학년군 수행평가 도움 자료」(국어·수학·통합교과, 학년-학기별 수행평가 계획·도구·채점기준표)를 참고.", "cross": "2026 충북 범교과 맵핑 2학년: 통합교과 중심(통합 158·국어 39) — 다문화·생활안전·인성·보건·교통안전·약물·사이버·진로·기후위기 환경."}, "3": {"label": "3학년", "hours": "986시간", "eval": "담임이 국어·수학·사회·과학·도덕·음악·미술·창체, 전담이 영어·체육", "areas": {"국어": "매체, 문법, 쓰기", "수학": "수와 연산, 자료와 가능성 — 변화와 관계는 3학년에서 다루지 않아 평가하지 않음", "사회": "문화, 인문환경과 인간생활", "창체": "자율·동아리·진로 3영역이나 진로는 평가하지 않음"}, "points": ["교과 분과(사회·과학·영어)가 시작되는 학년 — 교과별 성취기준 문장이 처음 들어감", "세시풍속 프로젝트(삼짇날·단오·유두·삼복·칠석), 계절산책(장평천·의림지), 별별 박물관(학생 물건 전시)이 학년 공통 활동", "온작품 『만복이네 떡집』·『너와 나의 강낭콩』, 온영화(반별 1편)로 매체·문학 영역 근거를 만듦", "찾아오는 농경체험 7.14, 생존수영 9.30~10.8, 12.21부터 4교시 단축", "3학년 운영 시트(으쌰으쌰 21탭)에 진도계획·학년협의록(3.12~8.26 25건)·주간 안내가 있음"], "short": "12.21부터 4교시 단축", "trip": "10.14~16 의림지 역사박물관(126명), 6.11 이전 계획은 9.21~23에서 연기", "std": "3~4학년군 성취수준(2022 개정): 국어·사회·도덕·수학·과학·실과·체육·음악·미술·영어. 성취기준별·영역별 A/B/C(성취율 80·60·40%), 영역별 성취수준은 지식·이해·과정·기능·가치·태도 범주.", "essay": "3~4학년군 서·논술형 도움자료: 탐구 질문→단계형 문항→서·논술형 문항, 평가요소별 능숙·보통·도움 필요 3척도·피드백. 주제: 사회 교통수단 발달(3학년), 과학 물체와 물질의 성질(3학년), 국어 우리 반의 일에 대한 의견(4학년), 국어·수학 우리 학교의 문제와 해결(4학년), 사회 우리 지역의 문제 해결 제안(4학년).", "cross": "2026 충북 범교과 맵핑 3학년: 국어·사회·과학·도덕·체육 중심 — 보건·생활안전·교통안전·양성평등·학교폭력·정보통신윤리·독도·기후위기 환경."}, "4": {"label": "4학년", "hours": "986시간 (체육 106시간)", "eval": "담임이 국어·사회·도덕·수학·과학·음악·미술·창체, 전담이 체육·영어", "areas": {"국어": "읽기(9월), 매체(11월), 듣기·말하기(12월)", "수학": "수와 연산(9월), 변화와 관계(10월)", "사회": "지리 영역만 12월 논술 평가 — 역사·일반사회 영역은 평가하지 않음", "창체": "자율(수공예 12월)·자치(다모임 10월)·동아리(12월)·진로(12월)"}, "points": ["사회는 지리 영역만 12월 논술로 평가 — 문장에 지리 개념·탐구 활동을 근거로", "생존수영 5.11~13, 환경정화활동, 축제는 2학년과 매칭 연습", "체육이 106시간으로 다른 학년(102)보다 4시간 많음", "1.4부터 4교시 단축이라 겨울방학 전 수업·평가 계획을 앞당겨 마무리"], "short": "1.4부터 4교시 단축", "trip": "5.28~29 제천안전체험관(139명)", "std": "3~4학년군 성취수준(2022 개정): 국어·사회·도덕·수학·과학·실과·체육·음악·미술·영어. 성취기준별·영역별 A/B/C(성취율 80·60·40%), 영역별 성취수준은 지식·이해·과정·기능·가치·태도 범주.", "essay": "3~4학년군 서·논술형 도움자료: 탐구 질문→단계형 문항→서·논술형 문항, 평가요소별 능숙·보통·도움 필요 3척도·피드백. 주제: 사회 교통수단 발달(3학년), 과학 물체와 물질의 성질(3학년), 국어 우리 반의 일에 대한 의견(4학년), 국어·수학 우리 학교의 문제와 해결(4학년), 사회 우리 지역의 문제 해결 제안(4학년).", "cross": "2026 충북 범교과 맵핑 4학년: 국어·사회·도덕·과학·체육 중심 — 보건·폭력·신변보호·약물·사이버 중독·기후위기 환경·학교폭력 예방."}, "5": {"label": "5학년", "hours": "1,088시간", "eval": "담임이 국어·수학·사회·과학·음악·미술·실과, 전담이 체육·영어·도덕", "areas": {"국어": "문법, 읽기", "수학": "수와 연산, 자료와 가능성", "사회": "한국사(말모이 프로젝트)", "도덕": "전담교과(수석교사) — 담임 평가 과목에서 빠짐", "창체": "자율(보건·MBO리그전)·동아리·진로"}, "points": ["실과가 시작되고 영어가 102시간으로 늘어남(3~4학년 68)", "도덕은 5·6학년 전담이라 담임이 평가하지 않음 — 담임 문장에 도덕 성취기준을 섞지 않음", "평가기준 ◎·○·△ 세 단계 모두 도달로 인정", "온작품 『소리질러, 운동장』+작가와의 만남, 인권 프로젝트, 독도 프로젝트가 학년 공통 활동", "수련활동 6.4~5(박달재수련원, 148명, 1박2일), 생존수영 4.28~30, 12.21부터 5교시 단축"], "short": "12.21부터 5교시 단축", "trip": "6.4~5 박달재수련원 수련활동(148명), 생존수영 4.28~30", "std": "5~6학년군 성취수준(2022 개정): 국어·사회·도덕·수학·과학·실과·체육·음악·미술·영어. 성취기준별·영역별 A/B/C(성취율 80·60·40%), 영역별 성취수준은 지식·이해·과정·기능·가치·태도 범주.", "essay": "5~6학년군 서·논술형 도움자료: 탐구 질문→단계형 문항→서·논술형 문항, 평가요소별 능숙·보통·도움 필요 3척도·피드백. 주제: 사회 인권 보호(5학년)·인권이 꽃피는 학교(5학년), 과학 생물과 환경(5학년), 학교자율시간 편견과 고정관념(5학년), 도덕 봉사(6학년), 과학 식물의 구조와 기능·빛과 렌즈·우리 몸의 구조와 기능(6학년).", "cross": "2026 충북 범교과 맵핑 5학년: 국어·도덕·실과·사회·체육 중심 — 보건·생활안전·다문화·학교폭력·교통안전·양성평등·기후위기 환경·정보통신윤리."}, "6": {"label": "6학년", "hours": "1,088시간 (+ 학교자율시간 온작품읽기 32차시)", "eval": "담임이 국어·수학·사회·과학·음악·미술·실과·창체, 전담이 체육·영어·도덕 + 학교자율시간", "areas": {"국어": "읽기(9월), 듣기·말하기(11월)", "수학": "소수의 나눗셈(10월), 비례식과 비례배분(11월)", "사회": "세계의 자연환경(10월), 시장경제(11월) — 인문환경·지속가능한 세계는 제외", "창체": "자율·자치·동아리·진로 모두 문장 기술(학기별 1문장)"}, "points": ["위 6학년 실제 평가계획(MJ_EVAL_2026_2)과 학년 협의록 기준을 그대로 따름", "국어 190(-14)·도덕 29(-5)·수학 133(-3)·창체 92(-10)로 줄여 학교자율시간「온작품읽기」32차시 편성", "나이스 입력 분량: 국·수·사·과 3줄, 음·미·실 2줄, 행동발달 4줄, 창체 4줄, 학교자율시간 2줄 이하", "봉사활동 실적은 졸업일(2027.1.5.)까지만 반영 — 1~5학년은 2027.2.28.까지"], "short": "12.14부터 5교시 단축(가장 빠름)", "trip": "6.22~23 충북진로교육원, 10.22 국립중앙박물관(각 125명)", "std": "5~6학년군 성취수준(2022 개정): 국어·사회·도덕·수학·과학·실과·체육·음악·미술·영어. 성취기준별·영역별 A/B/C(성취율 80·60·40%), 영역별 성취수준은 지식·이해·과정·기능·가치·태도 범주.", "essay": "5~6학년군 서·논술형 도움자료: 탐구 질문→단계형 문항→서·논술형 문항, 평가요소별 능숙·보통·도움 필요 3척도·피드백. 주제: 사회 인권 보호(5학년)·인권이 꽃피는 학교(5학년), 과학 생물과 환경(5학년), 학교자율시간 편견과 고정관념(5학년), 도덕 봉사(6학년), 과학 식물의 구조와 기능·빛과 렌즈·우리 몸의 구조와 기능(6학년).", "cross": "2026 충북 범교과 맵핑 6학년: 사회·국어·도덕·과학·실과 중심 — 보건·양성평등·정보통신윤리·학교폭력·민주시민·생활안전·교통안전·경제·금융. 시수 예: 안전·건강 81(생활13·교통13·폭력10·약물11·재난6·직업4·응급3), 보건21, 양성평등18, 학교폭력 예방13, 독도10, 정보통신윤리·AI16."}}, "common": {"volunteer": "봉사활동 실적 입력 기한 — 1~5학년 2027.2.28.까지, 6학년은 졸업일(2027.1.5.)까지", "rule": "성취기준 미도달은 '임의입력', 평가기준이 모호하면 학년협의회에서 정함. 평가계획·성적처리·결과 활용은 학년 공통", "shortdays": "6학년 12.14(5교시) / 1·3학년 12.21(4교시) / 5학년 12.21(5교시) / 4학년 1.4(4교시) / 2학년 없음", "subjects": "1~2학년은 통합교과(바른생활·슬기로운생활·즐거운생활) 평가, 3학년부터 교과별 영역 평가로 전환", "standards": "2022 개정 성취수준(초등)은 성취기준별·영역별 모두 A·B·C 3수준 — 성취율 A 80% 이상 / B 60% 이상 80% 미만 / C 40% 이상 60% 미만. 영역별 성취수준은 지식·이해·과정·기능·가치·태도 범주로 진술하고, 학기 단위 성취수준 개발·평가 준거·맞춤형 수업·기초학력 지도·평가 결과 기록의 근거로 쓴다. 교과 문장은 학생의 실제 성취수준보다 높게 표현하지 않는다.", "essay": "서·논술형 평가 도움자료는 탐구 질문 → 단계형 문항 → 서·논술형 문항 구조, 평가요소별 채점 기준(능숙·보통·도움 필요 3척도)과 피드백. 충북 지침상 5~6학년은 1개 이상 교과에서 학기별 1회 이상 실시한다(제8조).", "cross": "2026 충북 초등 범교과 학습 주제와 교과 교육과정 연결 맵핑은 10개 주제(안전·건강·인성·진로·민주시민·인권·다문화·통일·독도·경제·금융·환경·지속가능발전)+사이버중독 예방(11). 충북 초등은 이 맵핑자료로 범교과 학습 주제별 지도계획을 대체할 수 있고(특화 주제만 별도 계획), 맵핑된 성취기준을 이수하면 해당 주제를 이수한 것으로 본다. 기준 시수: 생활안전12·교통11·폭력·신변8·약물5·사이버5·재난6·직업2·응급2, 보건17, 양성평등·성폭력15(성폭력2·디지털1 포함), 아동학대4(학기 1회↑), 장애이해2(학기 1회↑), 노동인권 3~6학년 연2, 기후위기·환경 학년별 연6, 지능정보 과의존2(학기 1회↑).", "dacheumManual": "다채움 진단 매뉴얼(2026.8.2): 3·9월 기본진단, 6·12월 향상도. 온라인 CBT는 시작 5분 전 [준비하기]→정각 [평가시작하기], 듣기 1회. 오프라인은 답안일괄등록서식에 숫자만(서식 변경 금지, 미풀이 0/빈칸=오답). 통계는 전일까지 집계, 기준점수 공개 뒤 도달/미도달 확인, 학습회복력 자기점검은 초등만 1회."}};
 
+function gradeVocabBlock(){try{const v=GRADE_VOCAB[S.grade]||GRADE_VOCAB['56'];
+  return `[학년 눈높이 어휘 — ${v.name}]\n- 쓰지 않는 말: ${v.ban}\n- 이렇게 씀: ${v.good}\n- 같은 활동이라도 학년이 낮으면 더 쉬운 낱말과 짧은 문장으로 씀. 어려운 한자어는 쉬운 우리말로(예: 수행함→해 봄, 관찰함→살펴봄, 활용함→써 봄).`
+}catch(e){return ''}}
+/* 일람표 첫머리의 '2026학년도 1학기 6학년 4반'에서 학년군을 읽음 (이름·반은 지우기 전 원본에서) */
+function detectGradeFromAoA(aoa){try{const band=n=>(n>=1&&n<=6)?(n<=2?'12':n<=4?'34':'56'):'';
+  const scan=(t,re)=>{let m;while((m=re.exec(t))){const b=band(+m[1]);if(b)return b}return ''};
+  for(const row of (aoa||[])){for(const v of (row||[])){const t=String(v==null?'':v);if(!t.includes('학년'))continue;
+    let b=scan(t,/(\d{1,2})\s*학년\s*\d{1,2}\s*반/g);if(b)return b;
+    b=scan(t,/(?<![\d])(\d{1,2})\s*학년(?!도)/g);if(b)return b;}}}catch(e){}return ''}
 function mjGradeLabel(){const g=((typeof GB!=='undefined'&&GB[S.grade]&&GB[S.grade].label)||'').replace(/^초등\s*/,'');return g||'선택한 학년'}
 function mjGradeKeys(){return S.grade==='12'?['1','2']:S.grade==='34'?['3','4']:['5','6']}
 function mjGradeBlock(){
@@ -1831,6 +1889,7 @@ const COMMON_RULES=`[2026학년도 학교생활기록부 기재요령(초등) �
 - 내용: 평가하는 말(뛰어남, 우수함)보다 학생이 한 일과 방법을 씀. 입력에 없는 활동·역할·장소는 지어내지 않음.
 - 금지: 영어 알파벳(AI, 3D만 허용), 상호명(유튜브·캔바·레고·알지오매스·엔트리·스크래치 등 상품·서비스 이름), 노래 제목, 대회·수상·인증, 병명, 과장 표현(탁월·완벽·최고·극대화·최적·오차 없이), 낮추는 말(무난하게·일부분), 교사 입장(~하길 바람), 낮은 수행 횟수(1~4회)는 숫자로 쓰지 않음(5회 이상만 숫자로).
 - 용어: 또래 학생은 '친구'가 아니라 '급우'로 씀(친구와→급우와, 친구들의→급우들의, 친구에게→급우에게, 친구랑→급우랑). '친구사랑'처럼 학교 행사·교육 고유 명칭만 그대로 둠.
+- 금지 표현(2026.12.17 학년 지침): 탁월·완벽·최고·최상·우수하·뛰어남·뛰어나·정교하게·매우 잘·극대화·최적·훌륭·압도적·눈부신·아름답게, 그리고 '가치를 정립함'·'성찰함'·'다각도로 조사'·'논리적으로 설명함'·'논리적으로 분석'·'효과적으로 연결'·'체계적으로 분석'·'조화롭고 아름답게'·'명확히 이해하고'·'명확하게 설명함'·'핵심임을'·'깊이 있게'·'지식 공유 활동'·'미래가치'는 쓰지 않음. 평가를 부사로 꾸미지 않고 학생이 한 행동 동사로 끝냄.
 - 중복: 같은 반 다른 학생과 같은 문장을 쓰지 않음. 같은 사실을 여럿에게 써야 하면 숫자·수준은 그대로 두고 표현만 바꿈. 반 전원이 같은 활동 조합·같은 틀이 되지 않게 함.
 - 교과 분량: 국어·사회·과학 4문장 200~240자, 수학 4문장 190~230자, 체육 4문장 200~230자, 실과 3~4문장 160~220자, 음악 3문장 150~170자, 미술 3문장 130~160자, 영어 2~3문장 130~150자, 온작품읽기 1문장 75~95자. 낮은 수준은 못한 점 대신 해낸 범위를 씀.
 - 행발: 5문장 180~240자(4반 점검표 수정본 179~235자). 학습 태도·교우 관계·생활 습관·그 학생만의 강점·발전 가능성 순서. '~할 필요가 있음', '~이 요구됨', '~한다면'은 쓰지 않고 '~하는 힘이 자라고 있음', '~하는 모습을 보임', '~을 넓혀 감'처럼 관찰형으로 씀. 부정적 내용은 본문에서 빼서 누가기록으로 옮기고, '~이 기대됨'은 되도록 쓰지 않음(반 10% 이하).
@@ -1859,6 +1918,7 @@ const AI_TONE=`[문장 다듬기 — 가장 후순위. 기재요령·학교 안�
 - '적극적으로', '돋보임', '주도적으로'는 한 학생 글에 한 번까지만 씀.
 - '파악함', '바르게', '올바르게', '명확하게', '꼼꼼하게'도 한 학생 글에 한 번까지만 씀. 문장 끝은 학생이 실제로 한 행동 동사(설명함, 비교함, 구분함, 찾아 씀, 정리함, 발표함, 간추림, 평가함 등)로 바꿔 가며 씀. '주도적으로'는 입력 자료에 자기주도 관련 내용이 있을 때만 씀.
 - 문장 첫머리를 '또한', '특히', '아울러'로 시작하지 않음. 한 문장에 '~하며 ~하고 ~함'처럼 동작을 셋 넘게 잇지 않음.
+- 자동 생성기(문수네집 같은 도구)에서 흔히 나오는 표현도 쓰지 않음: '가치를 정립함', '성찰함', '다각도로 조사', '논리적으로 설명함', '논리적으로 분석', '효과적으로 연결', '체계적으로 분석', '조화롭고 아름답게', '명확히 이해하고', '명확하게 설명함', '핵심임을', '깊이 있게', '지식 공유 활동', '미래가치', '정교하게', '매우 잘', '탁월', '최상', '우수하', '훌륭'. 대신 '무엇을 했는지 + 어떤 모습이었는지'를 담백하게 씀.
 - 이 표현들을 피하느라 명사형 어미, 입력 자료의 사실 범위, 성취수준을 바꾸지 않음.`;
 const G_SUBJ=`[교과 '성취수준 및 특기사항' 원칙(p.90, p.99)]
 - 성취기준(평가요소) 하나당 한 문장을 기본으로 하고 평가요소 순서대로 씀. 문장 틀: [학습 내용·활동] + [방법·근거] + [수행 수준 서술어]함.
@@ -1867,7 +1927,7 @@ const G_SUBJ=`[교과 '성취수준 및 특기사항' 원칙(p.90, p.99)]
 - 수업 활동의 단순 나열이나 성취기준에 이미 적힌 지식의 단순 서술은 지양함. 성취기준 문장을 그대로 옮기지 않음.
 - 성취수준의 특성, 학습활동 참여도, 자기주도적 학습에 의한 변화와 성장을 중심으로 씀.
 - 학생의 성취수준보다 높은 수준으로 표현하지 않음.
-- 과도한 칭찬·추상적 미사여구를 쓰지 않음: '현명하다', '논리적이다', '탁월하다', '완벽하다', '최고 수준', '압도적', '천재', '독보적', '빈틈없다', '흠잡을 데 없다', '감동적', '경이롭다', '매우 우수함', '매우 훌륭함', '뛰어나다' 같은 미화 표현 금지. 성취기준에 근거한 구체적 활동과 변화 모습만 담백하고 객관적으로 서술함. (단 '논리적으로 설명함', '논리적 근거를 들어 발표함'처럼 실제 행동을 꾸미는 말은 그대로 써도 됨)
+- 과도한 칭찬·추상적 미사여구를 쓰지 않음: '현명하다', '논리적이다', '탁월하다', '완벽하다', '최고 수준', '압도적', '천재', '독보적', '빈틈없다', '흠잡을 데 없다', '감동적', '경이롭다', '매우 우수함', '매우 훌륭함', '뛰어나다' 같은 미화 표현 금지. 성취기준에 근거한 구체적 활동과 변화 모습만 담백하고 객관적으로 서술함. ('논리적으로 설명함'처럼 평가를 꾸미는 부사는 쓰지 않고 '설명함'·'근거를 들어 설명함'처럼 학생이 한 행동 동사로 끝냄 — 2026.12.17 학년 지침)
 [충북 2026 추가]
 - 서식 명칭은 '성취수준 및 특기사항'임(2026 개정). 모든 학생의 성취수준 특성은 쓰고, 개개인의 특기사항은 있는 경우에만 씀.
 - 평가는 수업 중 실시한 수행평가와 서·논술형 평가 등 실제 실시한 방법, 교사가 관찰한 사실에 근거함(충북 지침 제10조·제11조). 과제형 수행평가나 선택형 수행평가를 한 것처럼 쓰지 않음.
@@ -2160,10 +2220,11 @@ function schoolInit(){
 let S;
 const blank=()=>({grade:'56',nStu:16,subjects:[{name:'미술',lv:[...DEF_LV],els:[]}],cur:0,results:{},merged:{},beh:{},behOut:{},behSel:1,cce:{area:'자율·자치활동',acts:JSON.parse(JSON.stringify(CCE)),checked:[],out:{}},ld:null,ai:{mode:'auto',key:'',model:''},style:{...STYLE_DEF},review:{},ok:{},stash:[],prev:{},customStd:[],customTraits:[],absent:[],logs:{},behLen:{min:0,max:0},cceLen:{min:0,max:0},lastBackup:0,lastEdit:0,firstUse:Date.now(),started:false,tab:'subj',fs:0,byteCap:{subj:0,beh:0,cce:0},cleanCopy:true,progF:'all'});
 try{S=Object.assign(blank(),JSON.parse(localStorage.getItem('gradeTool.v1')||'{}'))}catch(e){S=blank()}
+try{window.__GRADE_BAND=S.grade}catch(e){}
 (S.subjects||[]).forEach(s=>{if((s.lv||[]).join()==='매우잘함,잘함,보통,노력요함'&&!s.els.some(e=>Object.values(e.levels||{}).some(v=>String(v||'').trim())||Object.values(e.counts||{}).some(Number)))s.lv=[...DEF_LV]});
 async function elCount(s,t){const n=parseInt(t.value);if(!n)return;if(n>s.els.length){while(s.els.length<n)s.els.push({name:'',area:'',std:'',levels:{}});toast(`평가요소를 ${n}개로 늘렸어요`)}else if(n<s.els.length){const cut=s.els.slice(n);const filled=cut.filter(e=>(e.name||'').trim()||(e.std||'').trim()||Object.values(e.levels||{}).some(v=>(v||'').trim()));if(filled.length&&!(await askConfirm(`뒤쪽 평가요소 ${cut.length}개를 지워요. 그중 ${filled.length}개는 내용이 들어 있어요. 지울까요?`,'지우기'))){renderSubj();return}s.els.length=n;const R=S.results[s.name];if(R)Object.values(R).forEach(a=>{if(Array.isArray(a))a.length=Math.min(a.length,n)});delete S.merged[s.name];toast(`평가요소를 ${n}개로 줄였어요`)}save();renderSubj()}
 function askConfirm(msg,yes='확인',no='취소'){return new Promise(res=>{const m=document.getElementById('mAsk');if(!m){res(true);return}document.getElementById('askMsg').textContent=msg;const y=document.getElementById('askYes'),n=document.getElementById('askNo');y.textContent=yes;n.textContent=no;const done=v=>{m.classList.remove('on');y.onclick=n.onclick=null;res(v)};y.onclick=()=>done(true);n.onclick=()=>done(false);m.classList.add('on');y.focus()})}
-let saveT;const save=()=>{S.lastEdit=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('gradeTool.v1',JSON.stringify(S));const d=new Date();if(typeof renderCv==='function')renderCv();const el=document.getElementById('saveState');if(el)el.textContent=`${(IN_CANVAS||!STORE_OK)?'임시 저장됨(파일 저장 필요)':'자동 저장됨'} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`}catch(e){if(!save.warned){save.warned=1;toast('브라우저 저장 공간이 꽉 찼어요. 작업 저장(파일)을 해 두고 임시 저장소의 안 쓰는 세트를 빼 주세요',8000)}}},300)};
+let saveT;const save=()=>{try{window.__GRADE_BAND=S.grade}catch(e){}S.lastEdit=Date.now();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('gradeTool.v1',JSON.stringify(S));const d=new Date();if(typeof renderCv==='function')renderCv();const el=document.getElementById('saveState');if(el)el.textContent=`${(IN_CANVAS||!STORE_OK)?'임시 저장됨(파일 저장 필요)':'자동 저장됨'} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`}catch(e){if(!save.warned){save.warned=1;toast('브라우저 저장 공간이 꽉 찼어요. 작업 저장(파일)을 해 두고 임시 저장소의 안 쓰는 세트를 빼 주세요',8000)}}},300)};
 function saveNow(){clearTimeout(saveT);try{localStorage.setItem('gradeTool.v1',JSON.stringify(S))}catch(e){}}
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)};
 const subj=()=>S.subjects[S.cur]||S.subjects[0];
@@ -2206,7 +2267,7 @@ function dropZone(zone,input,fn){
 /* ---------- AI ---------- */
 /* Gemini Canvas(gemini.google.com 공유 앱) 안에서는 API 키 없이(apiKey="") Gemini를 호출할 수 있음.
    Canvas에서 다른 모델 이름을 써야 하면 아래 CANVAS_MODEL 한 줄만 바꾸면 됨. */
-const APP_VER='2026.12.17-1';
+const APP_VER='2026.12.17-2';
 const CANVAS_MODEL=window.__CANVAS_MODEL||'gemini-3-flash-preview';
 /* 캔버스의 키 없는 호출은 그때그때 캔버스가 허용한 모델 하나만 돼요. 안 되면 아래 순서로 낮은 모델까지 차례로 시도해요. */
 const CANVAS_FALLBACK=[CANVAS_MODEL,'gemini-3-flash-preview','gemini-2.5-flash-preview-09-2025','gemini-2.5-flash-preview-05-20','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite-preview','gemini-3.5-flash','gemini-2.0-flash'].filter((x,i,a)=>x&&a.indexOf(x)===i);
@@ -2956,34 +3017,36 @@ function grpCfg(g){S.grp=S.grp||{};S.grp.main=Object.assign({unit:'sent',sent:4,
 function grpApplyTo(x){const c=grpCfg(grpOf(x.name));x.mode='total';x.total={...(x.total||{}),unit:c.unit,sent:c.sent};if(c.unit==='chars')x.tlen={min:c.min||0,max:c.max||0};delete S.merged[x.name]}
 function grpApply(g){S.subjects.forEach(x=>{if(!g||grpOf(x.name)===g)grpApplyTo(x)})}
 function grpLabel(g){const c=grpCfg(g);return c.unit==='chars'?`${c.min||0}~${c.max||'∞'}자`:`${c.sent}문장`}
-function grpCtl(g,title){const c=grpCfg(g);return `<span class="row" style="gap:6px;flex-wrap:nowrap"><b>${title}</b><select data-grp="${g}" data-gk="unit" style="width:6.5em"><option value="sent" ${c.unit==='sent'?'selected':''}>문장 수</option><option value="chars" ${c.unit==='chars'?'selected':''}>글자 수</option></select>${c.unit==='sent'?`<select data-grp="${g}" data-gk="sent" style="width:6em">${[2,3,4,5,6,7,8].map(v=>`<option value="${v}" ${c.sent===v?'selected':''}>${v}문장</option>`).join('')}</select>`:`<input type="number" data-grp="${g}" data-gk="min" value="${c.min||''}" placeholder="최소" style="width:5em">~<input type="number" data-grp="${g}" data-gk="max" value="${c.max||''}" placeholder="최대" style="width:5em">자`}</span>`}
-async function doEval(files){const msgs=[];const seen=new Set();let dupN=0;
+function grpCtl(g,title){const c=grpCfg(g);return `<span class="row" style="gap:6px;flex-wrap:nowrap"><b>${title}</b><select data-grp="${g}" data-gk="unit" style="width:6.5em"><option value="sent" ${c.unit==='sent'?'selected':''}>문장 수</option><option value="chars" ${c.unit==='chars'?'selected':''}>글자 수</option></select>${c.unit==='sent'?`<select data-grp="${g}" data-gk="sent" style="width:6em">${[1,2,3,4,5,6,7,8].map(v=>`<option value="${v}" ${c.sent===v?'selected':''}>${v}문장</option>`).join('')}</select>`:`<input type="number" data-grp="${g}" data-gk="min" value="${c.min||''}" placeholder="최소" style="width:5em">~<input type="number" data-grp="${g}" data-gk="max" value="${c.max||''}" placeholder="최대" style="width:5em">자`}</span>`}
+async function doEval(files){const msgs=[];const seen=new Set();let dupN=0;let gradeHit='';
   for(const f of files){try{const aoa=await readAoA(f);{const sig=JSON.stringify(aoa);if(seen.has(sig)){dupN++;continue}seen.add(sig)}
+      const gb=detectGradeFromAoA(aoa);if(gb){gradeHit=gb;if(S.grade!==gb){S.grade=gb;msgs.grade=gb}}
       const mm=maskAoA(aoa);anomAdd(mm.counts,f.name);
       let il=null,ilErr='';try{il=parseIlram(mm.aoa,f.name)}catch(e){ilErr=e.message}
       if(il){const r={subject:il.subject,levelNames:il.levels,students:new Set(il.els.flatMap(e=>Object.keys(e.lv))).size,warnings:[],file:f.name,masked:mm.counts,anon:{...mm.counts},
           elements:il.els.map(e=>{const L={};Object.entries(e.lv).forEach(([n,l])=>{(L[l]=L[l]||[]).push(+n)});return {name:e.name,area:e.area,std:e.std,levels:L}})};
         recog.push(r);const before=S.subjects.find(s=>s.name===r.subject);applyRecog(recog.length-1,true);const s=S.subjects.find(x=>x.name===r.subject);
-        if(s&&!before)grpApplyTo(s)
+        if(s){if(!before)grpApplyTo(s);const nEl=s.els.filter(e=>e.use!==false).length;const nSent=Math.max(3,Math.min(4,nEl));s.total={...(s.total||{}),unit:'sent',sent:nSent};applySubjTarget(s);delete s.doneSig}
         ilSummary=ilSummary.filter(x=>x.subject!==il.subject||true);ilSummary.push({subject:il.subject,students:r.students,els:il.els.map(e=>{const cnt={};Object.values(e.lv).forEach(l=>cnt[l]=(cnt[l]||0)+1);return {area:e.area,name:e.name,cnt}})});
         S.ilSum=ilSummary;msgs.push(`${r.subject}(평가요소 ${r.elements.length}개·${r.students}명)`);continue}
       const m=mm;const r=parseEval(m.aoa,f.name);r.masked=m.counts;r.anon={...m.counts};r.file=f.name;if(ilErr&&!r.students)r.warnings.unshift(`성적 일람표 형식으로 읽기 실패: ${ilErr} (앱 버전 ${APP_VER} · 엑셀 ${aoa.length}줄, 첫 칸들: ${aoa.slice(0,14).map(x=>(x||[]).filter(Boolean).slice(0,2).join('/')).filter(Boolean).slice(0,4).join(' | ').slice(0,120)})`);recog.push(r)}catch(e){toast(f.name+': '+e.message)}}
   save();renderRecog();renderSubj();
   if(dupN&&!msgs.length)toast(`내용이 똑같은 파일 ${dupN}개는 건너뛰었어요`);
+  if(msgs.grade)toast(`${(GB[msgs.grade]||{}).label||''} 일람표로 학년을 맞췄어요 — 어휘·문체도 그 학년 기준으로 만들어요`,6000);
   if(msgs.length)toast(`${dupN?`내용이 똑같은 파일 ${dupN}개는 건너뛰었어요 · `:''}성적 일람표 ${msgs.length}개를 읽었어요: ${msgs.join(', ')} · 과목 묶음 설정(국·수·사·과·실·체·도 ${grpLabel('main')}, 그 밖 ${grpLabel('sub')})으로 맞췄어요. 바로 아래에서 바꿀 수 있어요`,8000);
 }
 let ilSummary=(S&&S.ilSum)||[];
 function renderRecog(){
   const box=$('#evRecog');const subs=[...new Set(ilSummary.map(x=>x.subject))].map(n=>S.subjects.find(s=>s.name===n)).filter(Boolean);
-  const sum=subs.length?`${(S.anom&&S.anom.files)?`<div class="row" style="margin:0 0 8px">${anomBadge(null,true)}</div>`:''}<div class="el"><div class="row between"><h3>성적 일람표 인식 결과 <span class="note">같은 과목 파일은 평가요소를 합쳤어요 · 여기서 분량을 정하고 바로 만들 수 있어요</span></h3><button class="btn sm ghost" data-act="ilClose">닫기</button></div>
-  <div class="row" style="margin:8px 0;gap:8px"><span class="note">과목 묶음별 분량:</span>${grpCtl('main','국·수·사·과·실·체·도')}${grpCtl('sub','음·미·영')}<span class="note">한 번에</span><select data-batchn style="width:6.5em">${[2,3,4,5,6,8].map(v=>`<option value="${v}" ${(+(S.batchN||4))===v?'selected':''}>${v}과목씩</option>`).join('')}</select></div>
+  const sum=subs.length?`${(S.anom&&S.anom.files)?`<div class="row" style="margin:0 0 8px">${anomBadge(null,true)}</div>`:''}<div class="el"><div class="row between"><h3>성적 일람표 인식 결과 <span class="note">같은 과목 파일은 평가요소를 합쳤어요 · 평가요소 순서대로 1문장(3~4문장)으로 맞춰 뒀어요 · 여기서 분량을 바꿀 수 있어요</span></h3><button class="btn sm ghost" data-act="ilClose">닫기</button></div>
+  <div class="row" style="margin:8px 0;gap:8px"><span class="note">학년군:</span><select data-grd style="width:9em">${Object.entries(GB).map(([k,v])=>`<option value="${k}" ${S.grade===k?'selected':''}>${esc(v.label.replace(/^초등\s*/,''))}</option>`).join('')}</select><span class="note">어휘·분량 기준이 이 학년으로 바뀌어요</span><span class="note">과목 묶음별 분량:</span>${grpCtl('main','국·수·사·과·실·체·도')}${grpCtl('sub','음·미·영')}<span class="note">한 번에</span><select data-batchn style="width:6.5em">${[2,3,4,5,6,8].map(v=>`<option value="${v}" ${(+(S.batchN||4))===v?'selected':''}>${v}과목씩</option>`).join('')}</select></div>
   ${subs.map(s=>{const u=(s.total||{}).unit||'sent';const T=s.tlen||{};const ids=new Set();s.els.forEach(e=>Object.values(e.levels||{}).forEach(v=>parseNums(v).forEach(n=>ids.add(n))));
     return `<div class="box2" style="margin-top:8px"><div class="row" style="gap:8px"><b style="font-size:1.05em">${esc(s.name)}</b><span class="note">학생 ${ids.size}명 · 평가요소 ${s.els.length}개(출력 ${s.els.filter(e=>e.use!==false).length}개)</span><span style="flex:1"></span>
       <span>학생당</span><select data-ilunit="${esc(s.name)}" style="width:7em"><option value="sent" ${u==='sent'?'selected':''}>문장 수</option><option value="chars" ${u==='chars'?'selected':''}>글자 수</option></select>
-      ${u==='sent'?`<select data-ilsent="${esc(s.name)}" style="width:6.5em">${[2,3,4,5,6,7,8].map(v=>`<option value="${v}" ${((s.total||{}).sent||5)===v?'selected':''}>${v}문장</option>`).join('')}</select>`:`<input type="number" data-ilmin="${esc(s.name)}" value="${T.min||''}" placeholder="최소" style="width:5.5em">~<input type="number" data-ilmax="${esc(s.name)}" value="${T.max||''}" placeholder="최대" style="width:5.5em">자`}
+      ${u==='sent'?`<select data-ilsent="${esc(s.name)}" style="width:6.5em">${[1,2,3,4,5,6,7,8].map(v=>`<option value="${v}" ${((s.total||{}).sent||5)===v?'selected':''}>${v}문장</option>`).join('')}</select>`:`<input type="number" data-ilmin="${esc(s.name)}" value="${T.min||''}" placeholder="최소" style="width:5.5em">~<input type="number" data-ilmax="${esc(s.name)}" value="${T.max||''}" placeholder="최대" style="width:5.5em">자`}
       <button class="btn sm ghost" data-act="ilGo" data-n="${esc(s.name)}">자세히</button></div>
     ${s.els.map((e,i)=>{const cnt=s.lv.map(l=>[l,parseNums((e.levels||{})[l]).length]).filter(x=>x[1]);return `<label class="note" style="display:block;margin-top:3px"><input type="checkbox" data-iluse="${esc(s.name)}|${i}" ${e.use!==false?'checked':''}> E${i+1} [${esc(e.area||'')}] ${esc(e.name)} — ${cnt.map(([l,c])=>`${esc(l)} ${c}명`).join(' · ')}</label>`}).join('')}</div>`}).join('')}
-  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="genAllX">✨ 이 설정으로 전 과목 평어 만들고 엑셀 받기</button><span class="prog" id="allProgX"></span></div></div>`:'';
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="genAllX">✨ 이 설정으로 전 과목 평어 만들고 엑셀 받기</button><button class="btn" data-act="finalCsv" title="문수네집과 같은 번호,수준/유형,내용 형식의 CSV">문수네집 CSV 받기</button><span class="prog" id="allProgX"></span></div></div>`:'';
   if(!recog.length){box.innerHTML=sum;return}
   box.innerHTML=sum+recog.map((r,ri)=>`<div class="el"><div class="row between"><h3>평가표 인식 결과 <span class="note">${esc(r.file||'')}</span></h3><div class="row"><button class="btn sm pri" data-act="recogApply" data-i="${ri}">설정에 적용하기</button><button class="btn sm ghost" data-act="recogClose" data-i="${ri}">닫기</button></div></div>
   ${anomBadge(r.anon||r.masked)}
@@ -3218,7 +3281,7 @@ function renderSubj(){
   <div class="row" style="margin-top:16px;border-top:1px solid var(--rule);padding-top:16px"><button class="btn pri" data-act="subjGen">✨ ${esc(s.name)} 평가 문장 생성하기${s.mode==='total'?` (학생당 ${((s.total||{}).unit||'sent')==='sent'?((s.total||{}).sent||5)+'문장':'글자 수'})`:''}</button><span class="prog" id="subjProg"></span></div>
   ${S.subjects.length>1?`<div class="box2" style="margin-top:12px"><div class="row between"><div><b>📚 모든 과목 한 번에</b><div class="note">${S.subjects.map(x=>{const w=subjReady(x);return `${esc(x.name)} ${w?`<span style="color:var(--red)">(${w})</span>`:'✓'}`}).join(' · ')}</div></div><button class="btn pri" data-act="genAllX">모든 과목 생성 + 엑셀 받기</button><button class="btn" data-act="genAll">생성 + 합치기만</button></div><div class="prog" id="allProg"></div></div>`:''}`;
 }
-const GATE_IDS=['ban','end','bullet','eng','mark','std','exag','praise','term'];
+const GATE_IDS=['ban','end','bullet','eng','mark','std','exag','praise','term','slong','can'];
 async function gate(map,stds){
   let termFix=0;
   for(const no of Object.keys(map)){const t=map[no];if(typeof t!=='string')continue;const ft=fixTerms(t);if(ft!==t){termFix+=(t.match(/친구(?!사랑)/g)||[]).length;map[no]=ft}}
@@ -3237,15 +3300,23 @@ ${JSON.stringify(bad)}
 function lenRule(L){return L&&(L.min||L.max)?`- 학생마다 전체 글 길이를 공백 포함 ${L.min||0}~${L.max||'제한 없음'}자로 맞춤.`:''}
 function outOfRange(t,L){const n=[...String(t||'')].length;return L&&((L.min&&n<L.min)||(L.max&&n>L.max))}
 async function fitLength(map,L,prog){
-  const keys=Object.keys(map).filter(k=>map[k]&&outOfRange(map[k],L));if(!keys.length||aiEffective()==='manual')return 0;
-  prog&&prog(`분량이 벗어난 ${keys.length}명 길이 맞추는 중…`);
-  const j=await askJSON(`아래 학교생활기록부 글들의 길이를 공백 포함 ${L.min||0}~${L.max||'제한 없음'}자로 맞춰라. 사실과 뜻은 그대로 두고, 늘릴 때는 이미 있는 내용을 구체화하며 새로운 사실을 만들지 마라. 줄일 때는 중요도가 낮은 수식어부터 줄여라.
+  if(aiEffective()==='manual')return 0;
+  let n=0;
+  for(let round=0;round<2;round++){
+    const keys=Object.keys(map).filter(k=>map[k]&&outOfRange(map[k],L));if(!keys.length)break;
+    prog&&prog(`분량이 벗어난 ${keys.length}명 길이 맞추는 중…${round?' (한 번 더)':''}`);
+    for(let i=0;i<keys.length;i+=12){
+      const part=keys.slice(i,i+12);let j={};
+      try{j=await askJSON(`아래 학교생활기록부 글들의 길이를 공백 포함 ${L.min||0}~${L.max||'제한 없음'}자로 맞춰라. 사실과 뜻은 그대로 두고, 늘릴 때는 이미 있는 내용을 구체화하며 새로운 사실을 만들지 마라(문장 수는 그대로). 줄일 때는 중요도가 낮은 수식어부터 줄여라. 금지 표현은 쓰지 마라.
 ${COMMON_RULES}
 ${STYLE_GUIDE}
 ${AI_TONE}
-${JSON.stringify(keys.map(k=>({키:k,현재글자수:[...map[k]].length,글:map[k]})))}
-출력: 설명 없이 JSON 객체. 키는 '키', 값은 고친 글.`);
-  let n=0;keys.forEach(k=>{if(typeof j[k]==='string'&&j[k]){map[k]=j[k];n++}});return n;
+${JSON.stringify(part.map(k=>({키:k,현재글자수:[...map[k]].length,글:map[k]})))}
+출력: 설명 없이 JSON 객체. 키는 '키', 값은 고친 글.`)}catch(e){break}
+      part.forEach(k=>{const v=j[k];if(typeof v==='string'&&v){const f=fixTerms(v);if(!outOfRange(f,L)&&sentCount(f)===sentCount(map[k])){map[k]=f;n++}}});
+    }
+  }
+  return n;
 }
 async function dedupe(map,prog){
   if(aiEffective()==='manual')return {map,fixed:0};
@@ -3260,7 +3331,7 @@ ${STYLE_GUIDE}
 ${AI_TONE}
 ${JSON.stringify(list)}
 출력: 설명 없이 JSON 객체. 키는 '키', 값은 고친 전체 글.`);
-      keys.forEach(k=>{const v=j[k];if(v&&typeof v==='string'){map[k]=v;fixed++}});
+      keys.forEach(k=>{const v=j[k];if(v&&typeof v==='string'){map[k]=fixTerms(v);fixed++}});
     }catch(e){break}
   }
   return {map,fixed};
@@ -3275,7 +3346,7 @@ function elKeys(s,e){const out=[];s.lv.forEach(l=>{const v=lvState(e,l);if(v.ids
 function snOf(s,e){return Math.max(1,Math.min(4,+(e&&e.sn)||+s.sn||1))}
 function asTxt(v){return v==null?'':Array.isArray(v)?v.map(String).join(' '):String(v)}
 function lvGuide(nL){
-  const top="가장 높은 수준: 같은 활동을 '정확하게 설명함', '능숙하게 활용함', '구체적으로 분석함', '완성도 높게 만듦', '근거를 들어 논리적으로 설명함'처럼 결과의 질이 드러나게 씀(과장 표현은 쓰지 않음).";
+  const top="가장 높은 수준: 같은 활동을 '정확하게 설명함', '능숙하게 활용함', '구체적으로 분석함', '완성도 높게 만듦', '근거를 들어 설명함'처럼 결과의 질이 드러나게 씀(과장 표현은 쓰지 않음).";
   const second="둘째로 높은 수준: '바르게 이해하고 설명함', '알맞게 활용함' 정도의 표현.";
   const mid="중간 수준: '이해하고 설명함', '바르게 구분함', '적절하게 표현함', '성실하게 참여함'처럼 기본 수행을 담백하게('정확하게', '능숙하게', '완성도 높게' 같은 높은 수준 표현은 쓰지 않음).";
   const low="가장 낮은 수준: 못한 점이 아니라 해낸 범위를 씀. '기본적인 ~을 이해함', '안내에 따라 ~을 수행함', '~하는 활동에 참여함', '급우와 함께 ~을 해결함'. '~을 어려워함', '~하지 못함'은 쓰지 않음. '노력함'은 한 학생 글에 한 번까지.";
@@ -3303,6 +3374,7 @@ function subjPrompt(s,e,only){const sn=snOf(s,e);
   const lines=s.lv.map((l,i)=>{const ks=keys.filter(x=>x[1]===l).map(x=>x[0]);return `- ${l} [${rank(i)}]: ${ks.length?ks.join(', '):'(없음)'}`}).join('\n');
   return `너는 한국 초등학교 담임교사의 학교생활기록부 '교과학습발달상황' 문장 작성을 돕는다.
 [학년군] ${g.label} — ${g.style}
+${gradeVocabBlock()}
 [교과] ${s.name}
 [영역] ${e.area||'-'}
 [성취기준] ${e.std||'-'}
@@ -3338,6 +3410,21 @@ function classIssues(w,map,s){const pre=w==='subj'?'subj:'+s.name:w;const stds=w
 function issueSummary(is){if(!is||!is.length)return '';const c=[1,2,3].map(v=>is.filter(x=>x.sev===v).length);const labels=[...new Set(is.sort((a,b)=>a.sev-b.sev).map(x=>(RULES.find(r=>r.id===x.id)||{}).label).filter(Boolean))].slice(0,3);
   return [c[0]?`심각 ${c[0]}`:'',c[1]?`주의 ${c[1]}`:'',c[2]?`참고 ${c[2]}`:''].filter(Boolean).join(' · ')+(labels.length?' — '+labels.join(', '):'')}
 function finalAoA(s){const M=S.merged[s.name]||{};let I={};try{I=classIssues('subj',M,s)}catch(e){}return [['번호','수준/유형','내용','점검(나이스에 넣지 않음)'],...Object.keys(M).filter(n=>/^\d+$/.test(n)).sort((a,b)=>a-b).map(n=>[+n,Object.values(totalLevels(s,n)).join('')||'통합',M[n]||'',issueSummary(I[n])])]}
+/* 문수네집 호환 CSV — 번호,수준/유형,내용 (UTF-8 BOM · 줄바꿈은 LF) */
+function mergedOf(s){const R=(S.results&&S.results[s.name])||{};const M={};
+  Object.keys(R).filter(n=>/^\d+$/.test(n)).forEach(n=>{const t=(R[n]||[]).filter(Boolean).map(x=>String(x.text||'').trim()).filter(Boolean).join(' ');if(t)M[n]=t});
+  return M}
+function csvMunsu(s,map){const M=map||S.merged[s.name]||mergedOf(s);
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=Object.keys(M).filter(n=>/^\d+$/.test(n)).sort((a,b)=>a-b).map(n=>`${+n},${q('통합')},${q(M[n]||'')}`);
+  return '\ufeff'+['번호,수준/유형,내용',...rows].join('\n')+'\n'}
+async function exportCsvMunsu(names){
+  const list=S.subjects.filter(s=>(!names||names.includes(s.name))&&(Object.keys(S.merged[s.name]||{}).length||Object.keys(mergedOf(s)).length));
+  if(!list.length){toast('평어가 아직 없어요. 먼저 문장을 만들거나 임시 저장소로 합쳐 주세요');return}
+  if(list.length===1){const s=list[0];await saveFile(`교과평가_${s.name}_문수네집.csv`,new Blob([csvMunsu(s)],{type:'text/csv;charset=utf-8'}));toast(`${s.name} — 문수네집 형식 CSV(번호, 수준/유형, 내용)를 저장했어요`,6000);return}
+  let k=0;for(const s of list){k++;await saveFile(`${String(k).padStart(2,'0')}_교과평가_${s.name}_문수네집.csv`,new Blob([csvMunsu(s)],{type:'text/csv;charset=utf-8'}));await new Promise(r=>setTimeout(r,600))}
+  toast(`${list.length}과목을 문수네집 형식 CSV로 저장했어요 (다운로드 폴더 확인)`,7000)}
+async function saveStashSubj(){const names=S.subjects.filter(s=>Object.keys(S.merged[s.name]||{}).length).map(s=>s.name);await exportCsvMunsu(names)}
 async function saveFinal(names){const list=S.subjects.filter(s=>(!names||names.includes(s.name))&&S.merged[s.name]&&Object.keys(S.merged[s.name]).length);if(!list.length){toast('합쳐진 교과 평어가 없어요. 먼저 생성해 주세요');return}
   await ensureXLSX();if(!window.XLSX){let k=0;for(const s of list){k++;await saveFile(`${String(k).padStart(2,'0')}_${s.name}_교과평가.csv`,aoaToXlsx(finalAoA(s)));await new Promise(r=>setTimeout(r,700))}toast(`엑셀 도구를 못 불러와서 과목마다 CSV 파일 ${list.length}개로 저장했어요 (엑셀에서 열려요)`,8000);return}
   await saveFile(`교과평가_최종결과_${new Date().toISOString().slice(0,10)}.${ext()}`,xlsxMulti(list.map(s=>[s.name,finalAoA(s)])));toast(`${list.map(s=>s.name).join(', ')} — 과목별 시트로 엑셀 한 파일에 저장했어요 (임시 저장소에도 그대로 있어요)`,6000)}
@@ -3385,10 +3472,12 @@ function sentPlan(s,lvMap,N){const ks=Object.keys(lvMap);if(!ks.length)return []
   else{buckets=order.slice(0,N).map(k=>[k]);order.slice(N).forEach((k,j)=>buckets[N-1-(j%N)].push(k));buckets.sort((a,b)=>Math.min(...a.map(x=>+x.slice(1)))-Math.min(...b.map(x=>+x.slice(1))))}
   return buckets.map(b=>b.map(k=>`${k}(${lvMap[k]})`).join('+'))}
 function totalTable(s){return s.els.map((e,i)=>({e,i})).filter(x=>x.e.use!==false).map(({e,i})=>{const m=(String(e.std||'').match(/\[([^\]]+)\]/)||[])[1];const x=m?stdMeta(m):null;return `- E${i+1} [${e.area||'영역'}] 평가요소: ${e.name||'평가요소 '+(i+1)} / 성취기준: ${String(e.std||'').replace(/\[[^\]]*\]\s*/g,'')}${x?` (${x.a||''} · ${x.u||''} · ${x.t||''})`:''}`}).join('\n')}
-function totalPrompt(s,ids,extra=''){const g=GB[S.grade];const T=s.tlen||{};const tu=(s.total||{}).unit||'sent';const n=(s.total||{}).sent||5;const [la,lb]=sentRange(s);
-  const amount=tu==='chars'&&(T.min||T.max)?`학생마다 전체 글을 공백 포함 ${T.min||0}~${T.max||'제한 없음'}자로 씀. 문장 수는 길이에 맞게 정함.`:`학생마다 정확히 ${n}문장. 문장마다 ${la}~${lb}자(공백 포함). 문장 수를 반드시 지킴.`;
+function lenForN(s){const T=s.tlen||{};if(!(T.min||T.max))return T;const n=((s.total||{}).unit||'sent')==='sent'?((s.total||{}).sent||5):0;if(!n||n>=3)return T;const k=n/4;return {min:Math.round((T.min||0)*k),max:Math.round((T.max||0)*k)}}
+function totalPrompt(s,ids,extra=''){const g=GB[S.grade];const T=lenForN(s);const tu=(s.total||{}).unit||'sent';const n=(s.total||{}).sent||5;const [la,lb]=sentRange(s);const els=s.els.map((e,i)=>({e,i})).filter(x=>x.e.use!==false);const oneToOne=tu==='sent'&&n===els.length&&els.length>=2;
+  const amount=tu==='chars'&&(T.min||T.max)?`학생마다 전체 글을 공백 포함 ${T.min||0}~${T.max||'제한 없음'}자로 씀. 문장 수는 길이에 맞게 정함.`:`학생마다 정확히 ${n}문장, 전체 ${(T.min||0)?`${T.min}~${T.max}자(공백 포함)`:'문장 수대로'}. 문장마다 ${(T.min||0)?`${Math.max(20,Math.round(T.min/n))}~${Math.max(25,Math.round(T.max/n))}자`:`${la}~${lb}자`}. 문장 수를 반드시 지킴.`;
   return `너는 한국 초등학교 교사의 학교생활기록부 '교과학습발달상황'(${s.name}) 특기사항 작성을 돕는다.
 [학년군] ${g.label} — ${g.style}
+${gradeVocabBlock()}
 [교과] ${s.name}
 [성취수준] ${s.lv.join(' > ')} (왼쪽이 높음)
 [평가요소] (E번호로 가리킴)
@@ -3403,7 +3492,11 @@ ${AI_TONE}
 ${G_SUBJ}
 ${goodStyleBlock(s.name)}
 - 분량: ${amount}
-- 한 학생의 글은 하나의 문단. 평가요소 수와 상관없이 위 분량을 지킴.${tu==='sent'?`
+- 한 학생의 글은 하나의 문단. 평가요소 수와 상관없이 위 분량을 지킴.${oneToOne?`
+- [순서·대응] 이 과목은 평가요소가 ${els.length}개이므로 학생마다 정확히 ${els.length}문장. 문장 순서는 평가요소 순서 그대로이고, i번째 문장은 i번째 평가요소(Ei) 하나만 다룸. 문장을 합치거나 나누지 않음.`:(els.length>n?`
+- [압축] 학생마다 정확히 ${n}문장. 평가요소는 ${els.length}개이므로 여러 요소를 한 문장 안에 압축해 묶음(예: 이웃한 두 요소를 '~하고 ~함'으로 잇기). 평가요소를 빠뜨리지 말고, 묶은 요소의 수준 중 낮은 쪽에 맞춰 정도를 담백하게 씀.`:`
+- 학생마다 정확히 ${n}문장. 평가요소 ${els.length}개를 문장 계획대로 나눠 씀.`)}
+- [문체] 담백한 교사 관찰 문체. 평가를 부사로 꾸미지 않고(논리적으로·체계적으로·효과적으로·명확하게·정교하게·깊이 있게 금지) 학생이 한 행동 동사로 끝냄. 쓰지 않는 말: 탁월·완벽·최고·최상·우수하·뛰어남·뛰어나·매우 잘·극대화·최적·훌륭·압도적·눈부신·아름답게·가치를 정립함·성찰함·다각도로·효과적으로 연결·체계적으로 분석·조화롭고 아름답게·명확히 이해하고·명확하게 설명함·핵심임을·지식 공유 활동·미래가치. 한 문장에 쉼표는 1개까지, '~할 수 있음' 대신 '~함'.${tu==='sent'?`
 - '문장계획'이 있으면 그대로 따름: 배열 칸 하나가 문장 하나이고, 그 문장은 적힌 평가요소(E번호)의 성취기준 내용을 괄호 속 수준에 맞게 씀. 같은 E번호가 두 번 나오면 첫 문장은 핵심 활동 수행, 둘째 문장은 그 과정의 방법·태도나 결과물을 씀. 'E3(◎)+E4(○)'처럼 묶인 칸은 두 평가요소를 한 문장에 자연스럽게 이어 씀.`:''}
 - 평가요소가 문장 수보다 적으면: 모든 평가요소를 다루고, 남는 문장은 그 학생이 높은 수준을 받은 요소의 수행 과정·방법·결과를 더 구체적으로 씀.
 - 평가요소가 문장 수보다 많으면: 높은 수준을 받은 요소와 과목의 핵심 요소를 먼저 쓰고, 비슷한 요소는 한 문장에 묶음.
@@ -3439,9 +3532,9 @@ async function genSubjTotal(s,prog){
   const all={};ids.forEach(n=>{const t=(R[n]&&R[n][0]&&R[n][0].text)||'';if(t)all[n]=t});const dd=await dedupe(all,prog);sim+=dd.fixed;Object.keys(all).forEach(n=>{R[n][0].text=(dd.map&&dd.map[n])||all[n]});
   if(((s.total||{}).unit||'sent')==='sent'&&aiEffective()!=='manual'){const N=(s.total||{}).sent||5;const bad=ids.filter(n=>R[n]&&R[n][0]&&R[n][0].text&&sentCount(R[n][0].text)!==N);
     for(let i=0;i<bad.length;i+=8){const part=bad.slice(i,i+8);prog&&prog(`문장 수가 안 맞는 ${bad.length}명 고치는 중…`);
-      try{const j=await askJSON(`아래 학교생활기록부 교과 특기사항(${s.name}) 글을 학생마다 정확히 ${N}문장이 되게 고쳐라. 내용과 수준 표현은 유지하고 새 사실을 만들지 않는다. 문장을 나누거나 합쳐서 맞춘다.\n${COMMON_RULES}\n${JSON.stringify(part.map(n=>({번호:+n,글:R[n][0].text,지금문장수:sentCount(R[n][0].text)})))}\n출력: 설명 없이 JSON 객체. 키는 번호, 값은 고친 전체 글.`,{temp:0.3});
-        part.forEach(n=>{const v=asTxt(j[n]);if(v&&sentCount(v)===N){R[n][0].text=v;fixed++}})}catch(e){if(e.quota)throw e}}}
-  const T=s.tlen||{};if((T.min||T.max)){const fm={};ids.forEach(n=>{if(R[n]&&R[n][0]&&R[n][0].text)fm[n]=R[n][0].text});await fitLength(fm,T,prog);Object.keys(fm).forEach(n=>{if(fm[n])R[n][0].text=fm[n]})}
+      try{const j=await askJSON(`아래 학교생활기록부 교과 특기사항(${s.name}) 글을 학생마다 정확히 ${N}문장이 되게 고쳐라. 내용과 수준 표현, 글자 수는 유지하고 새 사실을 만들지 않는다. 문장을 나누거나 합쳐서 맞춘다.\n${COMMON_RULES}\n${JSON.stringify(part.map(n=>({번호:+n,글:R[n][0].text,지금문장수:sentCount(R[n][0].text)})))}\n출력: 설명 없이 JSON 객체. 키는 번호, 값은 고친 전체 글.`,{temp:0.3});
+        part.forEach(n=>{const v=asTxt(j[n]);if(v&&sentCount(v)===N){R[n][0].text=fixTerms(v);fixed++}})}catch(e){if(e.quota)throw e}}}
+  {const T=lenForN(s);if((T.min||T.max)){const fm={};ids.forEach(n=>{if(R[n]&&R[n][0]&&R[n][0].text)fm[n]=R[n][0].text});await fitLength(fm,T,prog);Object.keys(fm).forEach(n=>{if(fm[n])R[n][0].text=fm[n]})}}
   ids.forEach(n=>{R[n]=slotify(s,n,(R[n]&&R[n][0]&&R[n][0].text)||'')});save();
   return {fixed,sim};
 }
@@ -3958,7 +4051,7 @@ function renderStash(){
   {const mt=$('#stashMultiBox');if(mt)mt.innerHTML=`<label class="row" style="gap:6px"><input type="checkbox" data-stashmulti ${S.stashMulti?'checked':''}> 같은 과목도 <b>여러 세트로 쌓기</b> (합칠 때마다 덮어쓰지 않고 새 세트로 저장 — 예: 국어 총 5문장 / 국어 300자)</label>`}
   if(!S.stash.length){$('#stashChips').innerHTML='';$('#stashBody').innerHTML='<p class="note">아직 비어 있어요. 교과 결과의 <b>임시 저장소로 합치기</b>, 행발·창체 결과의 <b>임시 저장소로 보내기</b>를 눌러 담으세요.</p>';return}
   if(!S.stash.find(x=>x.prefix===stashSel))stashSel=S.stash[0].prefix;
-  $('#stashChips').innerHTML=S.stash.map(x=>`<button class="chip ${x.prefix===stashSel?'on':''}" data-act="stashPick" data-p="${esc(x.prefix)}">${esc(x.title)} <span class="note">${stashItems(x).filter(r=>r[1]).length}</span></button>`).join('')+`<button class="btn sm pri" data-act="finalXlsx" title="과목별 시트 · 번호/수준/내용">교과평가 최종결과 엑셀 (한 파일)</button><button class="btn sm" data-act="stashEachXlsx" title="나이스 자동입력기에 하나씩 넣을 수 있게 항목마다 파일 하나씩">항목별 파일로 따로 저장 (${S.stash.length}개)</button><button class="btn sm" data-act="stashAllXlsx" style="margin-left:auto">모든 세트 엑셀(과목별 시트)</button>`;
+  $('#stashChips').innerHTML=S.stash.map(x=>`<button class="chip ${x.prefix===stashSel?'on':''}" data-act="stashPick" data-p="${esc(x.prefix)}">${esc(x.title)} <span class="note">${stashItems(x).filter(r=>r[1]).length}</span></button>`).join('')+`<button class="btn sm pri" data-act="finalXlsx" title="과목별 시트 · 번호/수준/내용">교과평가 최종결과 엑셀 (한 파일)</button><button class="btn sm" data-act="finalCsv" title="문수네집과 같은 번호,수준/유형,내용 형식의 CSV (과목마다 파일 하나)">문수네집 CSV (번호,수준/유형,내용)</button><button class="btn sm" data-act="stashEachXlsx" title="나이스 자동입력기에 하나씩 넣을 수 있게 항목마다 파일 하나씩">항목별 파일로 따로 저장 (${S.stash.length}개)</button><button class="btn sm" data-act="stashAllXlsx" style="margin-left:auto">모든 세트 엑셀(과목별 시트)</button>`;
   const x=S.stash.find(y=>y.prefix===stashSel);const L=stashItems(x);const live=!x.items;
   const okN=L.filter(([n,t])=>t&&S.ok[`${x.prefix}|${n}`]===t).length,tot=L.filter(r=>r[1]).length;
   const kk=x.prefix.startsWith('subj:')?'subj':x.prefix==='beh'?'beh':x.prefix==='cce'?'cce':'';
@@ -4733,6 +4826,8 @@ document.addEventListener('click',async e=>{
   case 'subjGen':genSubj(b);break;
   case 'merge':merge();break;
   case 'goStash':setTab('stash');break;
+  case 'resCsv':{await exportCsvMunsu([s.name]);break}
+  case 'finalCsv':{await saveStashSubj();break}
   case 'resXlsx':{const L=mergedList();if(L)unconfirmedWarn(`subj:${s.name}`,L);if(L)await saveFile(`${s.name}_평어.${ext()}`,aoaToXlsx([['번호','내용'],...L],s.name));break}
   case 'resCopy':{const L=mergedList();if(L)unconfirmedWarn(`subj:${s.name}`,L);if(L)copy(L.map(x=>x[1]).join('\n'));break}
   case 'resCheck':{const L=mergedList();const stds=s.els.map(e=>e.std).filter(Boolean);if(L)runCheck(L.filter(x=>x[1]).map(([n,t])=>({id:n+'번',label:s.name,text:t,key:`subj:${s.name}|${n}`,stds,parts:partsFor(s,n)})));break}
@@ -4906,6 +5001,7 @@ document.addEventListener('input',e=>{
   if(t.id==='gModel'){S.ai.model=t.value.trim();try{MultiAI.getCfg().models.gemini=t.value.trim();localStorage.setItem('ai.multi.v1',JSON.stringify(MultiAI.getCfg()))}catch(x){}save();return}
 });
 document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.grd!=null){const v=e.target.value;if(GB[v]&&S.grade!==v){S.grade=v;S.subjects.forEach(x=>{applySubjTarget(x);delete x.doneSig});save();renderRecog();renderSubj();toast(`${GB[v].label} 기준으로 바꿨어요 — 어휘·문장 길이 기준이 함께 바뀌어요`,6000)}return}
   if(e.target.dataset&&e.target.dataset.jump!=null){jumpTo(e.target.dataset.jump,e.target.value);return}
   if(e.target.dataset&&e.target.dataset.stashmulti!=null){S.stashMulti=e.target.checked;save();renderStash();toast(S.stashMulti?'이제 합칠 때마다 새 세트로 쌓여요':'이제 같은 과목은 하나로 덮어써요');return}
   if(e.target.dataset&&e.target.dataset.neis!=null){S.neis=S.neis||{};const k=e.target.dataset.neis;if(e.target.checked)S.neis[k]=1;else delete S.neis[k];save();renderProg();return}
