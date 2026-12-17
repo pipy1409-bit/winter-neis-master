@@ -1072,7 +1072,8 @@ table.audit .ok{color:var(--ok);font-weight:800}
 table.audit .none{color:var(--faint)}
 table.audit .warn{color:var(--red);font-weight:800}
 table.audit .m{display:block;font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums;margin-top:1px}
-table.audit tr.miss td{background:color-mix(in srgb,var(--amber) 9%,transparent)}
+table.audit tr.miss td.no{color:var(--amber)}
+table.audit tr.miss td.no::after{content:" ·";color:var(--amber)}
 .auditlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--faint);margin:10px 0 0}
 .auditmiss{margin:12px 0 0;font-size:13px;color:var(--sub);line-height:1.8}
 .auditmiss b{color:var(--ink)}
@@ -4831,7 +4832,7 @@ function diffPanelHTML(w,sc){
     return `<details class="diffitem"${k===0?' open':''}><summary><b>${esc(x.label||'글')}</b><span class="note">${hm} 교정</span>${d.same?'<span class="note">바뀐 곳 없음</span>':`<span class="cnt">${chN}곳 바뀜</span>`}</summary>
       <div class="diffpair"><div class="row2"><span class="lb">수정 전</span><div class="bx before">${d.before}</div></div><div class="row2"><span class="lb">수정 후</span><div class="bx after">${d.after}</div></div></div></details>`;
   }).join('');
-  return `<div class="diffbox no-print" id="diffBox-${esc(w)}"><div class="row between" style="gap:10px"><h3>🔀 교정 전·후 비교 <span class="note" style="font-weight:600">바뀐 단어 하이라이트</span></h3><div class="row"><span class="note">최근 ${L.length}건</span><button class="btn sm ghost" data-act="diffClear" data-w="${esc(w)}">기록 지우기</button></div></div>
+  return `<div class="diffbox no-print" id="diffBox-${esc(w)}"><div class="row between" style="gap:10px"><h3>⇄ 교정 전·후 비교 <span class="note" style="font-weight:600">바뀐 단어 하이라이트</span></h3><div class="row"><span class="note">최근 ${L.length}건</span><button class="btn sm ghost" data-act="diffClear" data-w="${esc(w)}">기록 지우기</button></div></div>
     <p class="sub">⚡ 문체 일괄 교정 · 다시 만들기 · 분량 맞추기로 바뀐 글을 모아 둡니다. 학생마다 ↶로도 되돌릴 수 있고, 아래 <b>↩ 방금 수정 되돌리기</b>는 직전 상태로 한 번에 돌아갑니다.</p>${items}</div>`;
 }
 
@@ -4944,7 +4945,8 @@ function auditCols(){
   });
   cols.push({id:'beh',kind:'beh',label:'행동특성',get:n=>[].concat((S.behOut||{})[n]||'').join(' ')});
   const cA=(S.cce||{}).outArea||'';
-  cols.push({id:'cce',kind:'cce',label:'창체'+(cA?' '+cA.replace(/활동$/,'').slice(0,4):''),get:n=>String(((S.cce||{}).out||{})[n]||'')});
+  const cShort=String(cA).split('·')[0].replace(/활동$/,'');
+  cols.push({id:'cce',kind:'cce',label:'창체'+(cShort?' '+cShort:''),get:n=>String(((S.cce||{}).out||{})[n]||'')});
   return cols;
 }
 function auditData(){
