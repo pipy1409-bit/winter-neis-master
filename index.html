@@ -4777,7 +4777,7 @@ function byteGaugeHTML(t,w,sm){
   const over=(L.b&&b>L.b)||(L.c&&c>L.c);
   const near=!over&&((L.b&&b/L.b>=.9)||(L.c&&c/L.c>=.9));
   const inner=gaugeInner(s,L.b,L.c);
-  const html=sm?inner.replace(/<div class="bar">[\s\S]*?<\/div>/,''):inner;
+  const html=sm?inner.split('<div class="bar">')[0]:inner;
   return `<div class="bgauge${over?' over':near?' near':''}${sm?' sm':''}" data-bmax="${L.b||0}" data-cmax="${L.c||0}">${html}</div>`;
 }
 function syncGauges(root){
