@@ -1019,7 +1019,9 @@ mark.r{color:var(--red)}
 .bgauge.over .tag{background:var(--redbg);color:var(--red)}
 .bgauge.near .bar i{background:var(--amber)}
 .bgauge.near .tag{background:var(--yel);color:var(--amber)}
-.bgauge.sm{font-size:11px;max-width:none}
+.bgauge.sm{font-size:11px;max-width:none;margin-top:3px}
+.bgauge.sm .gl{gap:5px}
+.bgauge.sm .gl b{font-size:11px;font-weight:600;color:var(--faint)}
 
 /* ================= 새 기능: 교정 전·후(Diff) ================= */
 .diffbox{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px 18px;margin:0 0 16px;box-shadow:var(--shadow)}
@@ -4280,7 +4282,7 @@ function renderRes(){
   const cards=ids.map(n=>{const isNum=/^\d+$/.test(n);
     const slots=(R[n]||[]).map((x,i)=>{if(!x)return '';const pk=`part|${s.name}|${n}|${i}`;
       return `<div class="sblock"><div class="hd"><div>${evBadges(s,x)}</div><span class="row" style="gap:4px"><button class="btn sm ghost" data-act="regenPart" data-n="${esc(n)}" data-i="${i}">다시</button>${S.prev[pk]!=null?`<button class="btn sm ghost" data-act="undoPart" data-n="${esc(n)}" data-i="${i}">되돌리기</button>`:''}</span></div>
-        <textarea class="out" rows="2" data-part="${esc(n)}" data-i="${i}"></textarea><div class="prSlot"></div></div>`}).join('');
+        <textarea class="out" rows="2" data-part="${esc(n)}" data-i="${i}"></textarea><div class="prSlot"></div>${byteGaugeHTML(x.text||'','subj',true)}</div>`}).join('');
     return `<div class="scard" data-row="${esc(n)}">
       <div class="scard-h"><span class="no">${esc(n)}</span><span class="lvchips">${(R[n]||[]).map(x=>x?`<span>${esc(x.el||'')}${x.lv?' '+esc(x.lv):''}</span>`:'').join('')}</span><span class="sp"></span>
         ${isNum?`<button class="btn sm ghost" data-act="copyOne" data-n="${n}">복사</button>`:''}</div>
@@ -4774,7 +4776,9 @@ function byteGaugeHTML(t,w,sm){
   const b=nbytes(s),c=[...s].length;
   const over=(L.b&&b>L.b)||(L.c&&c>L.c);
   const near=!over&&((L.b&&b/L.b>=.9)||(L.c&&c/L.c>=.9));
-  return `<div class="bgauge${over?' over':near?' near':''}${sm?' sm':''}" data-bmax="${L.b||0}" data-cmax="${L.c||0}">${gaugeInner(s,L.b,L.c)}</div>`;
+  const inner=gaugeInner(s,L.b,L.c);
+  const html=sm?inner.replace(/<div class="bar">[\s\S]*?<\/div>/,''):inner;
+  return `<div class="bgauge${over?' over':near?' near':''}${sm?' sm':''}" data-bmax="${L.b||0}" data-cmax="${L.c||0}">${html}</div>`;
 }
 function syncGauges(root){
   (root||document).querySelectorAll('.bgauge').forEach(g=>{
