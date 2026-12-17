@@ -755,6 +755,24 @@ table.bkt .hit{background:var(--redbg);border-radius:4px;padding:0 2px}
 #kbOut .kbres .kbb{font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:keep-all;margin-top:3px}
 #kbPill.ok b{color:var(--ok)}
 
+/* 원클릭 문체 일괄 교정 · 과목·학년 진행 현황 (2026.12.17-8) */
+.sbbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.sbgrade{font-size:12px;font-weight:700;color:var(--main);background:var(--mainbg);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.sbst{display:flex;flex-direction:column;gap:1px;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:6px 10px;line-height:1.25;min-height:38px;cursor:pointer}
+.sbst b{font-size:13.5px}
+.sbst span{font-size:11.5px;color:var(--sub)}
+.sbst:hover{border-color:var(--main)}
+.sbst.on{border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main)}
+.sbst.ok span{color:var(--ok)}
+.sbst.bad span{color:var(--red)}
+.sbst.gen span{color:var(--amber)}
+.fixcard{border:1px solid #B9E4DD;background:#F1FAF8;border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.fixcard.ok{border-color:var(--line);background:#F4FAF7}
+.fixcard>b,.fixcard b{font-size:15px}
+.fxchip{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--sub)}
+.fxchip b{font-size:12.5px;color:var(--ink)}
+@media(max-width:600px){.sbst{padding:5px 8px;min-height:34px}.sbst b{font-size:12.5px}.sbst span{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -886,7 +904,7 @@ table.bkt .hit{background:var(--redbg);border-radius:4px;padding:0 2px}
       <button class="btn" data-act="resCopy">번호순 전체 복사</button>
       <button class="btn" data-act="resCheck">점검·AI 검토</button>
     </div>
-    <div class="row bulkbar toolrow"><span class="note">고치기</span><button class="btn sm acc" data-act="bulk" data-w="subj" data-m="flagged" title="점검에서 걸린 부분이 있는 학생만, 걸린 부분만 고쳐요">점검에 걸린 학생만 고치기</button><span class="sep" aria-hidden="true"></span><span class="note">반 전체:</span><button class="btn sm" data-act="bulk" data-w="subj" data-m="plain">더 담백하게</button><button class="btn sm" data-act="bulk" data-w="subj" data-m="concrete">더 구체적으로</button><button class="btn sm" data-act="bulk" data-w="subj" data-m="ending">끝맺음 다양하게</button><span class="prog" id="bulkProg-subj"></span></div>
+    <div class="row bulkbar toolrow"><span class="note">반 전체 고치기:</span><button class="btn sm" data-act="bulk" data-w="subj" data-m="plain">더 담백하게</button><button class="btn sm" data-act="bulk" data-w="subj" data-m="concrete">더 구체적으로</button><button class="btn sm" data-act="bulk" data-w="subj" data-m="ending">끝맺음 다양하게</button><span class="prog" id="bulkProg-subj"></span></div>
     <div class="alert info" style="margin-top:10px"><b>나이스 도우미로 넣기</b> — '번호순 전체 복사'를 누른 뒤 나이스 도우미 <b>나이스 자동 입력</b> 탭의 첫 칸에 붙여넣으세요(엑셀 저장 후 '내용' 열을 드래그해 복사해도 같아요). 교과는 탭 3회. 빠진 번호(전학 등)는 빈 줄로 남겨서 번호가 밀리지 않게 했어요. 입력 후 처음부터 끝까지 번호를 확인하고 저장하세요.</div>
   </div>
   <div class="card" id="resBody"></div>
@@ -1325,6 +1343,9 @@ function parseIlram(aoa,fileName){
   const rows=aoa.map(r=>(r||[]).map(v=>v==null?'':String(v).trim()));let subject='';
   for(const r of rows){for(const c of r){const m=c.match(/^(.+?)\s*교과\s*성적\s*일람표/);if(m){subject=m[1].trim();break}}if(subject)break}
   if(!subject){const m=String(fileName||'').match(/(국어|수학|사회|과학|영어|도덕|음악|미술|체육|실과|바른 ?생활|슬기로운 ?생활|즐거운 ?생활|통합)/);if(m)subject=m[1]}
+  /* 일람표 제목이 한 칸에 다 들어 있으면("2026학년도 2학기 1학년 3반 슬기로운생활 교과 성적 일람표")
+     과목 이름만 남긴다 — 예전에는 제목 전체가 과목 이름이 되어 칩·파일 이름이 길어졌다. */
+  if(subject){const hit=['바른생활','슬기로운생활','즐거운생활','통합교과','국어','수학','사회','과학','영어','도덕','음악','미술','체육','실과','통합'].find(w=>subject.replace(/\s/g,'').includes(w));if(hit&&subject.replace(/\s/g,'')!==hit)subject=hit}
   let hr=-1,cA=-1,cS=-1,cE=-1;
   for(let i=0;i<rows.length;i++){const r=rows[i];const a=r.indexOf('영역'),s=r.indexOf('성취기준'),e=r.indexOf('평가요소');if(s>=0&&e>=0){hr=i;cA=a;cS=s;cE=e;break}}
   if(hr<0)throw new Error('영역·성취기준·평가요소 표를 찾지 못했어요');
@@ -1890,6 +1911,13 @@ const SUBJ_LEN={'국어':[200,240,4],'사회':[200,240,4],'수학':[190,230,4],'
 function subjTarget(name){try{const sl=schoolSubjLen(name);if(sl)return sl}catch(e){}return SUBJ_LEN[String(name||'').trim()]||null}
 function applySubjTarget(s){if(!s)return;if(!s.tlen||(!+s.tlen.min&&!+s.tlen.max)){const tg=subjTarget(s.name);if(tg&&(typeof S==='undefined'||!S||!S.grade||S.grade==='56'))s.tlen={min:tg[0],max:tg[1]}}}
 const CODE_SUBJ=Object.fromEntries(Object.entries(SUBJ_CODE).map(([a,b])=>[b,a]));
+/* 학년군별 문체 예시 — 사용자가 문체 예시를 직접 고치지 않았을 때(기본값)는 학년군 예시를 쓴다.
+   1~2학년에게 6학년 예시(작품 속 인물의 선택을 견주어… 근거·출처)를 보여 주면 어려운 말투를 따라 쓴다. */
+const STYLE_BAND={
+ '12':'그림책을 읽고 주인공이 한 일을 떠올리며 즐겁게 이야기함. 친구와 함께 역할놀이에서 주인공의 마음을 몸짓으로 나타냄. 차례를 지키며 친구의 이야기를 끝까지 들음.',
+ '34':'자료를 찾아 읽고 중심 내용을 자기 말로 정리함. 모둠에서 맡은 일을 해내고 친구의 의견을 존중하며 활동함. 조사한 내용을 표로 나타내어 발표함.'
+};
+function styleExample(){try{if(S&&S.style&&S.style.subj&&S.style.subj!==STYLE_DEF.subj)return S.style.subj;const b=(typeof window!=='undefined'&&window.__GRADE_BAND)||(S&&S.grade)||'56';return STYLE_BAND[b]||(S&&S.style&&S.style.subj)||STYLE_DEF.subj}catch(e){return STYLE_DEF.subj}}
 const STYLE_DEF={subj:"작품 속 인물이 한 선택을 자신의 경험과 견주어 보고 그 까닭을 글로 정리함. 문장의 호응 관계를 알고 어색한 문장을 찾아 바르게 고쳐 씀. 주장에 대한 근거를 들어 글을 쓰고 인용한 자료의 출처를 밝히려고 노력함. 친구들이 궁금해하는 내용을 조사하여 짧은 영상으로 만들어 발표함.\n\n책을 읽고 알게 된 점을 자신의 생활과 연결하여 실천할 일을 정해 씀. 주어와 서술어가 맞지 않는 문장을 스스로 찾아 고침. 주장에 알맞은 근거를 골라 차례대로 글을 쓰고 인용한 책의 제목을 밝힘. 영상의 목적에 맞게 장면 순서를 정하고 자막을 넣어 내용을 전달함.",beh:"학습에 대한 의욕이 높아 매일 스스로 목표를 정하고 과제를 차근차근 수행함. 수업 시간에 교사의 설명과 친구들의 발표를 들으며 집중함. 학급에서 함께 정한 생활 규칙을 잘 지키며 교실 청소에 앞장섬. 도움이 필요한 친구에게 차분하고 친절하게 도움을 줌. 어려운 문제에 부딪혀도 끈기 있게 해결하며 수업 시간에 바른 자세를 유지함."};
 const STYLE_V7BEH="스스로 세운 계획에 따라 하루 일과를 지키며 규칙적으로 생활함. 맡은 일은 끝까지 마치려고 하며 책임감이 있음. 교실 규칙을 잘 지키고 1인 1역을 꾸준히 해냄. 어려운 문제를 만나면 차분히 다시 읽고 스스로 풀어 보려고 함. 친구와 의견이 다를 때 감정을 앞세우는 경우가 있어 상대의 말을 끝까지 듣는 연습이 필요함. 모둠 활동에서 친구의 생각을 들은 뒤 자신의 의견을 말하는 경험을 쌓도록 지도하고 있음.";
 const STYLE_OLD={subj:"작품 속 인물의 가치관을 자신의 삶에 비추어 깊이 있게 성찰하고 이를 논리적인 글로 표현함. 문장의 호응 관계를 이해하고 글에서 어색한 문장을 찾아 바르게 고쳐 씀. 주장에 대한 근거를 제시하며 글을 쓰고 인용한 자료의 출처를 밝히려고 노력함. 보는 이의 흥미와 관심을 분석하여 창의적인 영상을 기획하고 이를 지식 공유 활동에 적극적으로 활용함.\n\n책을 읽고 깨달은 가치를 바탕으로 자신의 생활을 돌아보며 앞으로의 다짐을 구체적으로 서술함. 문장 성분의 특징을 정확하게 파악하여 문장 간의 호응 관계가 어긋난 부분을 스스로 찾아 논리적으로 고쳐 씀. 논리적인 근거를 바탕으로 자신의 주장을 명확하게 펼치며 인용 자료의 출처를 정확히 밝혀 글을 씀. 영상 제작 목적에 알맞은 편집 기법을 적용하여 정보 전달 효과를 높인 완성도 있는 영상을 제작함.",beh:"스스로 세운 계획에 따라 하루 일과를 성실하게 실천하며 규칙적인 생활 습관을 유지함. 한 번 시작한 일은 포기하지 않고 끝까지 완수하려는 강한 끈기와 책임감을 보여줌. 교실 안의 규칙을 엄격하게 준수하며 맡은 소임을 묵묵히 수행하는 태도가 모범적임. 학습 과정에서 마주하는 어려운 문제도 차분하게 분석하고 스스로 해결하려는 의지가 돋보임. 친구들과 갈등이 발생했을 때 자신의 감정을 다스리고 상대방의 입장을 이해하려는 태도가 요구됨. 주변 상황을 긍정적으로 바라보고 친구들 사이의 의견 차이를 슬기롭게 조율하며 이끄는 힘을 키울 필요가 있음. 바른 가치관을 바탕으로 행동하되 다른 사람을 배려하고 포용하는 마음을 넓힌다면 더욱 큰 성장이 기대됨."};
@@ -2508,7 +2536,7 @@ function dropZone(zone,input,fn){
 /* ---------- AI ---------- */
 /* Gemini Canvas(gemini.google.com 공유 앱) 안에서는 API 키 없이(apiKey="") Gemini를 호출할 수 있음.
    Canvas에서 다른 모델 이름을 써야 하면 아래 CANVAS_MODEL 한 줄만 바꾸면 됨. */
-const APP_VER='2026.12.17-7';
+const APP_VER='2026.12.17-8';
 const CANVAS_MODEL=window.__CANVAS_MODEL||'gemini-3-flash-preview';
 /* 캔버스의 키 없는 호출은 그때그때 캔버스가 허용한 모델 하나만 돼요. 안 되면 아래 순서로 낮은 모델까지 차례로 시도해요. */
 const CANVAS_FALLBACK=[CANVAS_MODEL,'gemini-3-flash-preview','gemini-2.5-flash-preview-09-2025','gemini-2.5-flash-preview-05-20','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite-preview','gemini-3.5-flash','gemini-2.0-flash'].filter((x,i,a)=>x&&a.indexOf(x)===i);
@@ -3183,7 +3211,7 @@ function setPending(p){S.pending=p;save();showPending()}
 function showPending(){const b=$('#quotaBanner');if(!b)return;const p=S.pending;if(!p){b.classList.add('hide');return}
   const what=p.kind==='subj'?`${p.subject} 평가요소 ${p.from+1}번부터`:p.kind==='beh'?`행동발달 ${p.nums.length}명`:`창체 ${p.nums.length}명`;
   b.innerHTML=`<b>AI 사용량 한도에 걸려 멈췄어요.</b> 남은 작업(${esc(what)})을 저장해 뒀어요. 무료 한도는 한국 시간 오후 4~5시쯤 초기화돼요. <button class="btn sm pri" data-act="resumePending">이어서 생성</button> <button class="btn sm ghost warn" data-act="dropPending">남은 작업 버리기</button>`;b.classList.remove('hide')}
-function bulkBar(w){return `<div class="row bulkbar toolrow"><span class="note">고치기</span><button class="btn sm acc" data-act="bulk" data-w="${w}" data-m="flagged" title="점검에서 걸린 부분이 있는 학생만, 걸린 부분만 고쳐요">점검에 걸린 학생만 고치기</button><span class="sep" aria-hidden="true"></span><span class="note">반 전체:</span><button class="btn sm" data-act="bulk" data-w="${w}" data-m="plain">더 담백하게</button><button class="btn sm" data-act="bulk" data-w="${w}" data-m="concrete">더 구체적으로</button><button class="btn sm" data-act="bulk" data-w="${w}" data-m="ending">끝맺음 다양하게</button><span class="prog" id="bulkProg-${w}"></span></div>`}
+function bulkBar(w){const flag=w==='subj'?'':`<span class="note">고치기</span><button class="btn sm acc" data-act="bulk" data-w="${w}" data-m="flagged" title="점검에서 걸린 부분이 있는 학생만, 걸린 부분만 고쳐요">점검에 걸린 학생만 고치기</button><span class="sep" aria-hidden="true"></span>`;return `<div class="row bulkbar toolrow">${flag}<span class="note">반 전체:</span><button class="btn sm" data-act="bulk" data-w="${w}" data-m="plain">더 담백하게</button><button class="btn sm" data-act="bulk" data-w="${w}" data-m="concrete">더 구체적으로</button><button class="btn sm" data-act="bulk" data-w="${w}" data-m="ending">끝맺음 다양하게</button><span class="prog" id="bulkProg-${w}"></span></div>`}
 const BULK_TXT={flagged:'학생마다 "고칠점"에 적힌 문제만 고쳐라. 문제가 없는 문장은 글자 하나도 바꾸지 않는다. 고칠 때도 기재요령을 먼저 지키고, 입력 자료에 없는 사실은 빼거나 입력 자료에 있는 말로 바꾼다. 같은 낱말 반복은 학생이 한 행동 동사로 바꾼다. 문장 수와 길이는 비슷하게 유지.',plain:'꾸밈말과 감성 표현을 줄이고 관찰한 행동 중심으로 더 담백하게 다듬어라. 특히 [문장 다듬기]에 적힌 AI 말투 표현은 관찰한 행동으로 바꿔라. 길이는 비슷하게 유지.',concrete:'입력 자료 범위 안에서 학생의 행동이 드러나게 더 구체적으로 다듬어라. 새로운 사실, 활동, 일화는 만들지 않는다. 길이는 비슷하게.',ending:'내용은 그대로 두고 문장 끝맺음 서술어만 바꿔서, 반 전체에서 같은 끝맺음이 몰리지 않게 하라. 학생마다 지정된 끝맺음을 우선 쓴다.'};
 function endsOf(t){return (String(t).match(/[가-힣]+(?=\.)/g)||[]).map(w=>w.slice(-3))}
 async function bulkStyle(btn,w,mode){
@@ -3198,11 +3226,13 @@ async function bulkStyle(btn,w,mode){
   let endHint='';if(mode==='ending'){const cnt={};ids.forEach(n=>endsOf(map[n]).forEach(e=>cnt[e]=(cnt[e]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([e,c])=>`${e}(${c}회)`);endHint=`\n[지금 반 전체에서 많이 쓰인 끝맺음] ${top.join(', ')} — 이것들을 줄일 것.`;
     const pool=['함.','보임.','드러남.','나타냄.','지님.','실천함.','해냄.','이끎.','이해함.','성장함.','노력함.','참여함.'];ids.forEach((n,i)=>ctx[n]={끝맺음:[0,1,2,3].map(k=>pool[(i*3+k*5)%pool.length])})}
   const prefix=w==='subj'?'subj:'+s.name:w;let done=0;
-  await busy(btn,'#bulkProg-'+w,async prog=>{
+  const prePlaces=mode==='flagged'?Object.values(classIssues(w,{...map},s)).reduce((a,x)=>a+x.length,0):0;
+  await busy(btn,mode==='flagged'?'#fixProg-'+w:'#bulkProg-'+w,async prog=>{
     await inChunks(ids,chunkSize(8),async part=>{
       const list=part.map(n=>({번호:n,글:map[n],...(ctx[n]||{}),...(w==='beh'?{입력자료:behItem(n)}:{})}));
       const j=await askJSON(`아래 학교생활기록부 글들을 지시대로 다듬어라. 학생마다 문장 수와 핵심 내용은 유지하고, 입력 자료에 없는 사실을 새로 만들지 않는다. 학생끼리 표현이 겹치지 않게 한다.
 ${COMMON_RULES}
+ ${gradeVocabBlock()}
 ${STYLE_GUIDE}
 ${AI_TONE}
 [지시] ${BULK_TXT[mode]}${endHint}
@@ -3215,7 +3245,12 @@ ${JSON.stringify(list)}
     },prog);
   });
   if(w==='subj')renderRes();else if(w==='beh')renderBehOut();else renderCceOut();
-  if(done)toast(`${done}명의 글을 바꿨어요. 학생마다 칸을 누르면 ↶ 이전 버전으로 되돌릴 수 있어요`);
+  let left='';
+  if(mode==='flagged'&&w==='subj'){const M=S.merged[s.name]||{};let st=0,pl=0;Object.keys(M).forEach(n=>{if(!M[n])return;const is=checkText(M[n]).filter(x=>!CK_SKIP.has(x.id));if(is.length){st++;pl+=is.length}});
+    left=pl?` · 남은 지적 ${pl}곳(${st}명) — 한 번 더 누르면 이어서 고쳐요`:' · 남은 지적 0곳';
+    const fc=document.getElementById('fixProg-subj');if(fc&&!fc.textContent)fc.textContent=pl?`남은 지적 ${pl}곳`:'✓ 모두 고침'}
+  if(done)toast(`문체 일괄 교정 — ${done}명 고침${prePlaces?` (지적 ${prePlaces}곳에서 시작)`:''}${left}. 학생마다 칸을 누르면 ↶ 이전 버전으로 되돌릴 수 있어요`,6500);
+  else if(mode==='flagged')toast('AI가 고칠 글을 받지 못했어요. AI 연결을 확인하고 다시 눌러 주세요',6000);
 }
 async function busy(btn,progSel,fn){
   const p=progSel?$(progSel):null;btn&&(btn.disabled=true);
@@ -3483,7 +3518,7 @@ function renderSubj(){
   const s=subj();applySubjTarget(s);let dupWarn=[];
   const miss=s.els.map((e,ei)=>{const seen={};s.lv.forEach(l=>parseNums(e.levels[l]).forEach(n=>{if(seen[n])dupWarn.push(`요소${ei+1} ${n}번`);seen[n]=l}));return nums(S.nStu).filter(n=>!seen[n]&&!isOut(n))});
   const subjOpts=[['','전체보기'],...Object.entries(SUBJ_CODE).map(([n,c])=>[c,n])];
-  $('#subjEditor').innerHTML=`<div class="row between"><h2>${esc(s.name)}</h2><div class="row"><button class="btn sm" data-act="subjRename">과목명 바꾸기</button><button class="btn sm warn" data-act="subjDel">과목 삭제</button></div></div>
+  $('#subjEditor').innerHTML=subjBoardHTML('subjPick')+`<div class="row between"><h2>${esc(s.name)}</h2><div class="row"><button class="btn sm" data-act="subjRename">과목명 바꾸기</button><button class="btn sm warn" data-act="subjDel">과목 삭제</button></div></div>
   ${S.grade!=='56'?`<p class="note" style="margin:8px 0 0;color:var(--amber)">⚠️ 위 ‘2026 명지초 6학년 2학기 실제 평가계획’은 6학년 자료예요. ${esc(mjGradeLabel())} 문장을 만들 때는 아래 ‘2026 명지초 ${esc(mjGradeLabel())} 참고 기준’을 함께 보고, 6학년 평가요소는 넣지 마세요.</p>`:''}
   ${mjEvalHTML(s)}
   ${mjGradeRefHTML()}
@@ -3567,6 +3602,7 @@ async function fitLength(map,L,prog){
       const part=keys.slice(i,i+12);let j={};
       try{j=await askJSON(`아래 학교생활기록부 글들의 길이를 공백 포함 ${L.min||0}~${L.max||'제한 없음'}자로 맞춰라. 사실과 뜻은 그대로 두고, 늘릴 때는 이미 있는 내용을 구체화하며 새로운 사실을 만들지 마라(문장 수는 그대로). 줄일 때는 중요도가 낮은 수식어부터 줄여라. 금지 표현은 쓰지 마라.
 ${COMMON_RULES}
+ ${gradeVocabBlock()}
 ${STYLE_GUIDE}
 ${AI_TONE}
 ${JSON.stringify(part.map(k=>({키:k,현재글자수:[...map[k]].length,글:map[k]})))}
@@ -3585,6 +3621,7 @@ async function dedupe(map,prog){
     const list=keys.map(k=>({키:k,글:map[k],겹치는문장:[...new Set(hits[k].map(h=>h.mine))],피할표현:[...new Set(hits[k].map(h=>h.other))]}));
     try{const j=await askJSON(`아래 학교생활기록부 글들에서 '겹치는문장'이 다른 학생 글('피할표현')과 너무 비슷하다. 각 글에서 겹치는문장만 뜻과 사실은 유지하되 문장 구조, 시작 어구, 서술어, 어휘를 확실히 다르게 바꿔 다시 써라. 나머지 문장은 그대로 두고 새로운 사실을 추가하지 마라.
 ${COMMON_RULES}
+ ${gradeVocabBlock()}
 ${STYLE_GUIDE}
 ${AI_TONE}
 ${JSON.stringify(list)}
@@ -3659,7 +3696,7 @@ ${lvGuide(nL)}
 - 같은 수준 학생끼리도 관찰 장면과 어휘가 겹치지 않게 다양하게 씀.
 - 성취기준 문장을 그대로 베끼지 않음.
 [문체 예시] (한 학생의 평가요소별 문장을 이어 붙인 결과물. 말투·길이·구조만 따르고 내용은 베끼지 말 것. 예시 속 과장 표현은 따라 쓰지 않음)
-${S.style.subj||STYLE_DEF.subj}
+${styleExample()}
 ${(T.min||T.max)?`- 참고: 학생마다 모든 평가요소 문장을 합친 글이 ${T.min||0}~${T.max||'제한 없음'}자가 되도록 이 평가요소 몫(${LEN}자)을 지킴.`:''}
 출력: 설명 없이 JSON 객체만. 키는 위의 학생 키 그대로, 값은 ${sn===1?'문장. 예: {"1":"...함.","2":"...임."}':`문장 ${sn}개를 이어 붙인 하나의 문자열. 예: {"1":"...함. ...임.","2":"...함. ...보임."}`}`;
 }
@@ -3771,7 +3808,7 @@ ${lvGuide(s.lv.length)}
 - 같은 수준을 받은 학생이 많아도 학생마다 문장의 순서, 관점, 어휘를 다르게 하여 같은 문장이 반복되지 않게 함.
 - 구조: '(무엇을) ~하여/~하며 (어떻게) ~함.'처럼 성취기준의 핵심 활동을 학생이 실제로 한 행동으로 서술. 칭찬 수식어로 시작하지 않음. 한 학생 안에서 문장마다 끝맺음을 다르게.
 [문체 예시] (말투·길이·구조만 따르고 내용은 베끼지 말 것)
-${S.style.subj||STYLE_DEF.subj}
+${styleExample()}
 ${extra}
 출력: 설명 없이 JSON 객체만. 키는 학생 번호, 값은 그 학생의 전체 글. 예: {"1":"...함. ...임.","2":"..."}`}
 function sentCount(t){return String(t||'').replace(/\s+/g,' ').trim().split(/(?<=\.)\s+/).filter(x=>x.trim()).length}
@@ -3844,6 +3881,41 @@ function evBadges(s,x){
   const shown=codes.slice(0,2);
   return `<div class="ev">${shown.map(c=>{const m=stdMeta(c);return `<button class="code" data-act="stdInfo" data-code="${esc(c)}" title="성취기준 원문·성취수준 보기">${esc(c)}</button>${m?`<span class="meta core" title="${esc(m.b||'')}">${esc(String(m.b||'').replace(/[.]$/,'').slice(0,26))}…</span><span class="meta">${esc(m.a||'')}${m.u?' · '+esc(m.u):''}${m.t?' · '+esc(m.t):''}</span>`:''}`}).join('')}${codes.length>2?`<span class="meta">+${codes.length-2}</span>`:''}<span class="lvl">${esc(x.lv||'')}</span></div>`;
 }
+/* ---------- 원클릭 문체 일괄 교정 · 과목/학년 진행 현황 (2026.12.17-8) ---------- */
+const FIX_GROUPS=[
+ ['칭찬·AI투',['praise','ai','exag','weak','expect','expect2','tpl','overuse']],
+ ['금지어·용어',['ban','eng','mark','yorg','sv','title','teacher','wish','song','cnt','std','term']],
+ ['중복',['dup','sim','trigram','endrep','rep','dupsay','levelmix']],
+ ['비문·맞춤법',['grm','spell','josa','swap','commaend','list','slong','end','space','period','bullet','nobasis','offtopic','cover','lvmis']],
+ ['학년 어휘',['gradevocab','can']]
+];
+function fixGroupOf(id){const g=FIX_GROUPS.find(([,ids])=>ids.includes(id));return g?g[0]:'그 밖'}
+/* 합친 평어를 학생별로 가볍게 점검해 걸린 학생·지적·유형별 개수를 센다 (화면용, AI 호출 없음) */
+function fixSummary(s){try{const M=S.merged[s.name]||{};const ks=Object.keys(M).filter(k=>M[k]);
+  if(!ks.length)return null;
+  const o={students:0,places:0,by:{}};
+  ks.forEach(k=>{const is=checkText(M[k]).filter(x=>!CK_SKIP.has(x.id));if(!is.length)return;
+    o.students++;o.places+=is.length;is.forEach(x=>{const g=fixGroupOf(x.id);o.by[g]=(o.by[g]||0)+1})});
+  return o}catch(e){return null}}
+function fixCardHTML(s){const f=fixSummary(s);if(!f)return '';
+  if(!f.students)return `<div class="fixcard ok"><div><b>⚡ 문체 일괄 교정</b> <span class="note">과한 칭찬·AI투·금지어·중복·비문을 한 번에</span></div><div class="note" style="margin-top:4px">✓ 합친 평어 ${Object.keys(S.merged[s.name]||{}).length}명에 걸린 곳이 없어요</div></div>`;
+  const chips=Object.entries(f.by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="fxchip">${esc(k)} <b>${v}</b></span>`).join('');
+  return `<div class="fixcard" id="fixCard-subj">
+   <div class="row between" style="gap:10px;flex-wrap:wrap"><div><b>⚡ 문체 일괄 교정</b> <span class="note">점검에 걸린 학생만, 걸린 부분만 한 번에 고쳐요 (지금 글은 버전 기록에 남아 ↶로 되돌릴 수 있어요)</span></div>
+     <span class="note">걸린 학생 <b>${f.students}명</b> · 지적 <b>${f.places}곳</b></span></div>
+   <div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap">${chips}</div>
+   <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button class="btn pri" data-act="bulk" data-w="subj" data-m="flagged">⚡ ${f.students}명 문체 한 번에 교정</button><button class="btn sm ghost" data-act="resCheck">점검·AI 검토로 자세히 보기</button><span class="prog" id="fixProg-subj"></span></div></div>`}
+/* 교과·학년 진행 현황 — 과목마다 학년 기준·평가요소·학생·생성·점검 상태를 한 줄로 */
+function subjBoardHTML(act){act=act||'resPick';
+  const rows=(S.subjects||[]).map((s,i)=>{const M=S.merged[s.name]||{};const n=Object.keys(M).filter(k=>M[k]).length;
+    const els=(s.els||[]).filter(e=>e.use!==false).length;
+    const ids=new Set();(s.els||[]).forEach(e=>(s.lv||[]).forEach(l=>parseNums((e.levels||{})[l]).forEach(x=>ids.add(x))));
+    const made=Object.keys(S.results[s.name]||{}).length;
+    let state='대기',cls='wait';
+    if(made&&!n){state='생성됨(합치기 전)';cls='gen'}
+    if(n){const f=fixSummary(s);if(f&&f.students){state='점검 '+f.students+'명';cls='bad'}else{state='✓ 완료';cls='ok'}}
+    return `<button class="sbst ${cls}${i===S.cur?' on':''}" data-act="${act}" data-i="${i}" title="${esc(s.name)} — 평가요소 ${els}개 · 학생 ${ids.size}명 · ${esc(state)}"><b>${esc(s.name)}</b><span>${els}요소 · ${ids.size}명 · ${esc(state)}</span></button>`}).join('');
+  return `<div class="sbbar"><span class="sbgrade">${esc((GB[S.grade]||{}).label||'학년 미선택')}</span>${rows||'<span class="note">과목을 먼저 추가하세요</span>'}</div>`}
 function renderRes(){
   renderChips('#resChips','resPick');
   const s=subj();applySubjTarget(s);const R=S.results[s.name];const M=S.merged[s.name];
@@ -3863,7 +3935,7 @@ function renderRes(){
         <div>${slots}</div>
         ${isNum?`<div class="mergedcol"><h4>합친 평어 ${M?'':'— 임시 저장소로 합치기를 누르세요'}</h4>${M?`<textarea class="out" rows="4" data-merged="${n}">${esc(M[n]||'')}</textarea>${cbar(M[n]||'',T.min||0,T.max||0,capOf('subj'))}<div class="prSlot" data-pr="${esc(n)}">${liveSlot(M[n]||'')}</div>`:'<span class="note">합치면 여기에서 바로 고칠 수 있어요.</span>'}</div>`:'<div class="mergedcol"><h4>번호 없이 만든 문장</h4><span class="note">합치기·나이스 입력에서 빠져요. 필요한 학생에게 복사해 쓰세요.</span></div>'}
       </div></div>`}).join('');
-  $('#resBody').innerHTML=lenBar+cmpHTML(s)+`<div class="rlist">${cards}</div>
+  $('#resBody').innerHTML=subjBoardHTML('resPick')+fixCardHTML(s)+lenBar+cmpHTML(s)+`<div class="rlist">${cards}</div>
    ${M?`<p class="note" style="margin-top:10px">카운터는 자·바이트·줄을 실시간으로 보여 줘요(한글 1자=3바이트). 목표 분량은 위 계산, 바이트 상한은 진행 현황 탭의 '글자·바이트 기준 정하기'에서 정해요.</p>`:''}`;
   // 텍스트는 값으로 넣어 XSS·줄바꿈 손실을 막는다
   document.querySelectorAll('#resBody textarea[data-part]').forEach(t=>{const n=t.dataset.part,i=+t.dataset.i;const x=((S.results[s.name]||{})[n]||[])[i];if(x){t.value=x.text||'';const box=t.parentElement.querySelector('.prSlot');if(box)box.innerHTML=liveSlot(x.text||'')}});
@@ -3953,6 +4025,7 @@ async function levelFix(map,keyInfo,prog){
   if(!bad.length)return 0;prog&&prog(`성취수준과 안 맞는 문장 ${bad.length}개 고치는 중…`);
   try{const j=await askJSON(`아래 교과 평어 문장이 학생의 성취수준과 맞지 않는 표현을 쓰고 있다. 성취수준에 맞게 정도 표현만 고쳐라(가장 높은 수준은 결과의 질, 낮은 수준은 할 수 있게 된 점과 노력). 사실은 바꾸지 마라.
 ${COMMON_RULES}
+ ${gradeVocabBlock()}
 ${STYLE_GUIDE}
 ${AI_TONE}
 ${JSON.stringify(bad)}
@@ -3974,6 +4047,7 @@ function behPrompt(list,k){
 ${JSON.stringify(list)}
 작성 규칙:
 ${COMMON_RULES}
+ ${gradeVocabBlock()}
 ${STYLE_GUIDE}
 ${AI_TONE}
 ${G_BEH}
