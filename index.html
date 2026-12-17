@@ -1792,7 +1792,7 @@ function checkText(text,opt={}){
   const reV=/(학교폭력|서면사과|가해학생|조치를 받음|출석정지|학급교체)/g;while(m=reV.exec(text))add(m.index,m.index+m[0].length,'sv',`"${m[0]}" — 학교폭력 조치사항은 기재요령 형식대로 따로 입력해요. AI 문장에 섞지 마세요 (p.102)`);
   if(opt.input){const inp=JSON.stringify(opt.input).replace(/\s/g,'');FABW.lastIndex=0;while(m=FABW.exec(text)){if(!inp.includes(m[0].replace(/\s/g,'')))add(m.index,m.index+m[0].length,'nobasis',`"${m[0]}" — 입력 자료에 없는 결과물·도구·역할이에요. 실제로 한 것인지 확인 (p.19 허위 기재 금지)`)}}
   checkEvidence(text,opt.input,iss,add);checkLevel(text,opt.parts,add);
-  AITONE.lastIndex=0;while(m=AITONE.exec(text))add(m.index,m.index+m[0].length,'ai',`"${m[0]}" — AI가 쓴 글처럼 보일 수 있어요. 관찰한 행동으로 바꿔 보기`);
+  AITONE.lastIndex=0;while(m=AITONE.exec(text)){/* 1~2학년은 '~하는 모습을 보임'이 학년 지침의 허용 표현이라 AI투로 잡지 않는다(2026.12.17-8) */if(/^모습(?:을|이)\s?(?:보임|돋보임)$/.test(m[0])&&((window.__GRADE_BAND||'56')==='12'))continue;add(m.index,m.index+m[0].length,'ai',`"${m[0]}" — AI가 쓴 글처럼 보일 수 있어요. 관찰한 행동으로 바꿔 보기`)}
   {const st=(text.match(/(?:^|[.]\s*)(또한|특히|아울러)\s/g)||[]).length;if(st){const k=text.search(/(또한|특히|아울러)\s/);add(k,k+2,'ai','문장 첫머리 \'또한·특히·아울러\' — AI 글에서 자주 보이는 이음말')}}
   {const reC=/([가-힣]+) 수 있음\./g;let mm;while(mm=reC.exec(text))add(mm.index,mm.index+mm[0].length,'can',`"${mm[0]}" — 금지는 아니지만 지양. 가능성·추측으로 읽히고 성취기준 문장 복사처럼 보일 수 있어요. 실제로 한 일이면 '~함'으로, 어색하면 그대로 둬도 돼요 (학교 안내 정정본)`)}
   {const reSp=/((?<!리)더십|음직)/g;let q;while(q=reSp.exec(text))add(q.index,q.index+q[0].length,'spell',`"${q[0]}" — 맞춤법 (${({'더십':'리더십','음직':'움직'})[q[0]]||'확인'})`)}
