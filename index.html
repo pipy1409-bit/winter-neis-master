@@ -3390,8 +3390,10 @@ function kbFlat(v){if(v==null)return '';if(typeof v==='string')return v;if(typeo
 const kbStdCache={key:'',list:null,items:null,ms:0};
 const kbStdPending={};
 function kbStdKey(st){return [stdBand(),st.f||'',st.sem||'',st.unit||'',String(st.q||'').trim()].join('|')}
+let kbWaitP=null;
+function kbAfterInit(fn){try{if(KB.on){fn();return}if(kbWaitP)return;kbWaitP=kbInit().then(()=>{kbWaitP=null;if(KB.on)try{fn()}catch(e){}})}catch(e){}}
 function kbStdQueue(i){try{
-  if(!KB.on)return; const st=srchState[i]; if(!st)return;
+  if(!KB.on){kbAfterInit(()=>{try{renderStdList(i)}catch(e){}});return} const st=srchState[i]; if(!st)return;
   const key=kbStdKey(st); if(!key.replace(/\|/g,''))return;
   if(kbStdCache.key===key||kbStdPending[key])return;
   kbStdPending[key]=1;
