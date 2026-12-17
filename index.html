@@ -1396,14 +1396,17 @@ const RULES=[
  {id:'swap',sev:2,label:'치환 오류·오탈자',ref:'스타일 가이드'},
  {id:'commaend',sev:3,label:'쉼표로 이은 명사형 종결',ref:'스타일 가이드'},
  {id:'levelmix',sev:3,label:'한 학생 수준 쏠림',ref:'p.90'},
- {id:'trigram',sev:3,label:'반 문장 3-gram 중복',ref:'학교 점검표'}
+ {id:'trigram',sev:3,label:'반 문장 3-gram 중복',ref:'학교 점검표'},
+ {id:'title',sev:2,label:'작품·캐릭터·프로그램 이름',ref:'p.18~19 / 6학년 기재 규칙'},
+ {id:'teacher',sev:2,label:'교과 칸 교사 바람·당부',ref:'6학년 기재 규칙'},
+ {id:'dupsay',sev:3,label:'같은 말 반복(한 글)',ref:'스타일 가이드'}
 ];
 const EN_OK=['CEO','PD','UCC','IT','POP','CF','TV','PAPS','SNS','PPT','AI'];
 const AITONE=/(을 통해|를 통해|이를 바탕으로|뿐만 아니라|나아가|아울러|다양한|깊이 있게|능동적으로|역량을 (?:함양|기름|길러|키움|발휘)|고찰|파급 효과|상관관계|개진|도출|함양|이바지|동료|일목요연|다각도|다각적|광범위한|체계적으로|효과적으로|설득력 있|솔선수범|신뢰를 얻음|인정받음|의미 있는|진정성|남다른|인상적|모습을 보임|모습이 돋보임|정교하게|명확히 이해|명확하게 설명|가치를 정립|지식 ?공유 활동|미래 ?가치|핵심임을|조화롭고 아름답게)/g;
 const FABW=/(보고서|로드맵|플랫폼|게시판|멀티미디어|시뮬레이션|홍보 자료|교육 자료|포스터|리플릿|카드 ?뉴스|칭찬 카드|회의록|안내판|소프트웨어|[가-힣]{2,} 담당|학급 대표|학년 대표|전교 대표|발표 시간)/g;
 const BANS=[
  [/(TOEIC|TOEFL|TEPS|HSK|JPT|JLPT|DELF|DALF|TORFL|DELE|토익|토플|텝스|한자\s?능력\s?검정|한자\s?급수|실용\s?한자|상공회의소\s?한자|어학\s?시험)/g,'공인어학시험 기재 불가 (p.18)'],
- [/(대회|경시|올림피아드|경연|수상|입상|금상|은상|동상|대상을|최우수상|우수상|장려상)/g,'대회 참여·수상 기재 불가, 행사로 바꿔 쓰는 것도 불가 (p.18, p.100)'],
+ [/(대회|경시|올림피아드|경연|수상|입상|금상|은상|동상|대상을\s?(?:받|수상|차지|수여|탐)|대상\s?수상|최우수상|우수상|장려상)/g,'대회 참여·수상 기재 불가, 행사로 바꿔 쓰는 것도 불가 (p.18, p.100)'],
  [/(표창장|감사장|공로상|교외상)/g,'교외상 기재 불가 (p.18)'],
  [/(인증\s?시험|인증서|자격증|자격\s?취득|급수\s?취득)/g,'인증시험·자격증 기재 불가 (p.18~19)'],
  [/(?<!소)논문|학회|학술지|출간|출판|저서|특허|실용신안|상표\s?등록|지식재산/g,'논문·출간·지식재산권 기재 불가 (p.18)'],
@@ -1419,6 +1422,22 @@ const BANS=[
  [/(입원|수술|백혈병|소아암|아토피|천식|우울증|ADHD|틱장애|소아당뇨|자폐|지적장애|발달장애|심장질환|간질|항암)/g,'병명·건강 사유·가정사 기재 불가 — "질병으로 인한 입원 및 치료"처럼 일반 표현 (p.18)']
 ];
 const EXAG=/(오차 없이|전문적인|심도 있게|심층적으로|심층적인|누구보다|타의 모범|월등히|모든 면에서|어떤 문제든|항상 1등|빠짐없이 모든|시너지|십분|수많은|둥글게|내 몸처럼|감싸 안|올곧은|무한한|엄청난|대단한|눈부신|빛나는)/g;
+/* 상업 작품·캐릭터·프로그램 고유명사 (2026-12-17 6학년 4반 66건 교차 점검: "브레드 이발사 케이크 만들기 편을 시청 후" → "애니메이션을 시청한 후")
+   작품 제목·등장인물 이름·게임 이름은 일반명사('애니메이션', '영상', '디자인 도구')로 바꿔 쓴다. 목록은 자주 쓰이는 것부터 늘려 감. */
+const TITLES=[
+ [/(브레드\s?이발사)/g,'애니메이션'],
+ [/(뽀로로|티니핑|캐치\s?티니핑|신비아파트|옥토넛|페파\s?피그|슈퍼윙스|꼬마버스\s?(?:타요)|헬로\s?카봇|콩순이|시크릿\s?쥬쥬|다이노코어|라바)/g,'애니메이션'],
+ [/(겨울왕국|미니언즈|슈렉|토이\s?스토리|주토피아|인사이드\s?아웃|알라딘|백설공주|신데렐라|피터\s?팬|스폰지밥|라푼젤|엔칸토|엘사)/g,'영화·애니메이션 제목'],
+ [/(해리\s?포터|나루토|원피스|짱구|도라에몽|명탐정\s?코난|포켓몬|피카츄|디지몬)/g,'작품·캐릭터 이름'],
+ [/(마인크래프트|로블록스|어몽어스|쿠키런|브롤스타즈|포트나이트)/g,'게임 이름']
+];
+/* 같은 말 반복 점검에서 빼 둘 낱말 — 여러 문장에 두 번 나와도 자연스러운 말 */
+const DUP_STOP=new Set(['친구','친구들','활동','수업','학습','모둠','자신','내용','방법','과정','결과','자료','작품','생각','마음','모습','학교','학급','주제','문제','표현','그림','연습','준비','계획','이야기','느낌','가족','우리','서로','함께','앞으로','시간','정도','부분','경우','때문','다음','처음','마지막','여러','가지','정리','설명','발표','확인','관찰','조사','비교','감상','수','것','일','말','날','곳','때','몸','손','눈','발','색','선','힘','맛','꿈','끝','중','안','밖','위','옆','줄','차','물','불','돌','빛','점',
+  '생활','배움','장애인','접촉','중독','영향','전쟁','통일','절약','태도','독서','자연','사람','자세','참여','범위','질문','세대','직업','안전','생명','문화','경험','독도','의미','이해','습관','가치','존중','배려','협력','소중함','중요성','필요성','다짐','의지','교육']);
+/* 한 글자라도 반복을 짚을 낱말 (66건: "글을 쓰고 … 글을 씀") */
+const DUP_ONE=new Set(['글','책']);
+/* '-로'로 끝나는 낱말이라 조사 '로' 검사에서 빼 둘 말 (진로·종로·경로 등) */
+const JOSA_SKIP_RO=['진로','종로','수로','대로','회로','경로','서로','바로','주로','스스로','따로','가로','세로'];
 /* 과한 칭찬·추상 미사여구 (p.19 허위·과장 금지) — [정규식, 보여 줄 낱말, 심각도, 동작을 꾸미면 통과] */
 const PRAISE=[
  [/(현명하|현명한|현명함)/g,'현명하다',2],
@@ -1455,7 +1474,10 @@ const SPELL_MAP=[
  [/오랫만/g,'오랜만'],[/설렘없|설레임/g,'설렘'],[/바램/g,'바람'],[/왠만/g,'웬만'],[/웬지/g,'왠지'],[/기룸/g,'기름'],[/북진로교육원/g,'충북진로교육원'],
  [/되서/g,'돼서'],[/됬/g,'됐'],[/됀/g,'된'],[/않되/g,'안 돼'],[/않됨/g,'안 됨'],[/안됨/g,'안 됨'],[/안되/g,'안 돼/안 됨'],[/몇게월|멏개월/g,'몇 개월'],
  [/(있|없|했|았|었|겠)슴/g,'~음'],[/않함/g,'안 함'],[/않(?=하|되)/g,'안'],
- [/(할|갈|줄|알|볼)께(?![가-힣])/g,'~게']
+ [/(할|갈|줄|알|볼)께(?![가-힣])/g,'~게'],
+ [/교통\s수단/g,'교통수단'],[/전교학생\s?자치회/g,'전교 학생자치회'],
+ [/여학생(배드민턴|축구|농구|탁구|배구|피구)/g,'여학생 $1'],
+ [/글짓기\s?함/g,'글로 지음'],[/시청 후(?![가-힣])/g,'시청한 후'],[/관람 후(?![가-힣])/g,'관람한 후'],[/감상 후(?![가-힣])/g,'감상한 후']
 ];
 /* 조사 판정에서 빼 둘 말 (낱말 안에 같은 글자가 든 경우) */
 const JOSA_SKIP_I=['사이','종이','아이','놀이','어린이','먹이','길이','깊이','높이','넓이','같이','없이','호랑이','벌이','다듬이','미닫이','지팡이','멋쟁이','강아지','송아지','고양이'];
@@ -1529,10 +1551,17 @@ function josaCheck(text,add){
     else if(j>0)say(p,1,`"${m[1]}와" — 앞말에 받침이 있으니 "과"가 맞아요`)}
   const reRR=/([가-힣])(으로|로)/g;   // 숫자·영문·특수문자 뒤는 읽는 소리가 달라 확인하지 않음
   while(m=reRR.exec(text)){const j=jong(m[1]);if(j<0)continue;
+    let st=m.index;while(st>0&&/[가-힣]/.test(text[st-1]))st--;
+    let en=m.index+m[2].length;while(en<text.length&&/[가-힣]/.test(text[en]))en++;
+    const full=text.slice(st,en).replace(/(을|를|이|가|은|는|의|에|도|와|과|만)$/,'');
+    if(JOSA_SKIP_RO.includes(full))continue;
     if(m[2]==='으로'){if(j===0||j===8)say(m.index+1,2,`"${m[1]}으로" — 앞말에 받침이 없거나 ㄹ 받침이라 "로"가 맞아요`)}
     else if(j>0&&j!==8)say(m.index+1,1,`"${m[1]}로" — 앞말에 받침이 있으니 "으로"가 맞아요`)}
   const reDup=/((?:에서|에게|으로|께서|부터|까지|보다|처럼|에는|에도|에|로))([을를])/g;
-  while(m=reDup.exec(text))say(m.index,m.index+m[0].length,`"${m[0]}" — 조사가 겹쳤어요. 조사를 하나만 쓰거나 "${m[1]}" 뒤를 만들게 고쳐 보세요`);
+  while(m=reDup.exec(text)){
+    if(m[1]==='로'){let st=m.index;while(st>0&&/[가-힣]/.test(text[st-1]))st--;
+      if(JOSA_SKIP_RO.includes(text.slice(st,m.index+1)))continue}
+    say(m.index,m.index+m[0].length,`"${m[0]}" — 조사가 겹쳤어요. 조사를 하나만 쓰거나 "${m[1]}" 뒤를 만들게 고쳐 보세요`)}
 }
 /* 비문·어색한 문장 — 마침표 중복·어미 되풀이·종결 혼용 */
 function grmCheck(text,add){
@@ -1544,6 +1573,25 @@ function grmCheck(text,add){
   const nom=sr.filter(([a,b])=>/[함음임됨]\s*\.$/.test(text.slice(a,b).trim()));
   const oth=sr.filter(([a,b])=>/[다요]\s*\.$/.test(text.slice(a,b).trim()));
   if(nom.length&&oth.length){const [a,b]=oth[0];add(a,b,'grm',`문장 끝이 명사형(~함·~임)과 서술형(~다·~요)으로 섞여 있어요 — 모두 '~함./~임.'로 통일`)}
+  /* 2026-12-17 66건 교차 점검에서 나온 어색한 문장·목적어 겹침 */
+  const reHam=/([가-힣]{2,})\s?함이\s?[^.]{0,20}?임을/g;while(m=reHam.exec(text))add(m.index,m.index+m[0].length,'grm',`"${m[1]} 함이 ~임을" → "${m[1]}하는 것이 ~임을"로 풀어 씀`);
+  const reBh=/(배려|존중|협력|화합|나눔|소통|배움),\s*(배려|존중|협력|화합|나눔|소통|배움)하는/g;while(m=reBh.exec(text))add(m.index,m.index+m[0].length,'grm',`"${m[0]}" — 동작을 쉼표로 이으면 비문이에요. "서로 배려하고 화합하는"처럼 씀`);
+  const reOb=/(?:을|를)\s+(?:의도|목적|주제|취지|방향)에 맞게\s+[^.]{0,20}?(?:을|를)/g;while(m=reOb.exec(text))add(m.index,m.index+m[0].length,'grm','목적어가 두 개로 겹쳐요 — "…흐름을 살려 의도에 맞게 글씨를 씀"처럼 동사를 넣어 나눔');
+  const reOb2=/(대상|작품|자료|인물|낱말|두 가지)(?:을|를)[^.]{0,25}?(차이점|공통점|특징|장단점)(?:을|를)/g;while(m=reOb2.exec(text))add(m.index,m.index+m[0].length,'grm','목적어가 두 개로 겹쳐요 — "두 대상의 크기와 속도를 비교하여 차이점을 구별함"처럼 씀');
+}
+/* 같은 말 반복 — 한 글 안에서 같은 명사·목적어·서술어를 가까운 곳에 두 번 쓰는 경우 (2026-12-17 66건: "우체통을 보고 우체통을 꾸밈", "안내하며 … 안내함") */
+function dupSayCheck(text,add){
+  const seen={};const re=/[가-힣]{2,}/g;let m;
+  while(m=re.exec(text)){const run=m[0];
+    const mm=run.match(/^(.*?)(으로|에서|에게|하고|하며|하여|이며|부터|까지|보다|처럼|에는|에도|을|를|이|가|은|는|의|에|도|와|과|로)$/);
+    if(!mm||!mm[1])continue;
+    const w=mm[1];if(DUP_STOP.has(w))continue;
+    if([...w].length<2&&!DUP_ONE.has(w))continue;
+    const prev=seen[w];const i=m.index;
+    if(prev!=null&&i-prev<=30)add(i,i+w.length,'dupsay',`"${w}"가 가까운 곳에서 또 나와요 — 같은 말 반복을 피하고 한쪽을 다른 낱말로 바꿈`);
+    seen[w]=i}
+  const reV=/([가-힣]{2})(?:하며|하여|하고|해|함|하기|한|하는)[^.]{0,40}?\1(?:하며|하여|하고|해|함|하기|한|하는)/g;
+  while(m=reV.exec(text))add(m.index,m.index+m[1].length,'dupsay',`"${m[1]}"를 한 문장 안에서 두 번 씀 — 서술어를 다른 말로 바꿈`);
 }
 /* 치환 오류·오탈자 — 문장 은행에서 주어를 잘못 바꾼 흔적(사진이/자심이/말아는/앍고)과 조사 중복 */
 const SWAP_BAD=[
@@ -1578,6 +1626,7 @@ const TONE_FIX=[
  [/압도적/g,'두드러진'],[/눈부신/g,'눈에 띄는'],
  [/완벽하게/g,'빈틈없이'],[/완벽히/g,'빈틈없이'],[/완벽한/g,'빈틈없는'],[/완벽함/g,'빈틈없음'],
  [/다양한 /g,'여러 '],[/다양하게 /g,'여러 가지로 '],[/설득력 있게/g,'차근차근'],[/설득력 있는/g,'근거가 분명한'],
+ [/([가-힣]{2,})(을|를) 통해/g,(m,n,g)=>{const j=jong(n[n.length-1]);return n+(j===0||j===8?'로':'으로')}],
  [/상관관계/g,'관계'],[/고찰/g,'생각'],[/함양/g,'기름'],[/파급 효과/g,'영향'],[/역량을 함양함/g,'힘을 기름'],
  [/([가-힣]+)할 수 있음\./g,'$1함.'],[/할 수 있음\./g,'함.'],[/볼 수 있음\./g,'봄.'],[/쓸 수 있음\./g,'씀.'],[/될 수 있음\./g,'됨.']
 ];
@@ -1592,6 +1641,7 @@ function checkText(text,opt={}){
   const iss=[];const add=(s,e,id,msg,sv)=>iss.push({s,e,id,sev:sv||RULES.find(r=>r.id===id).sev,msg});
   let m;
   for(const [re,msg] of BANS){re.lastIndex=0;while(m=re.exec(text))add(m.index,m.index+m[0].length,'ban',`"${m[0]}" — ${msg}`)}
+  for(const [reT,what] of TITLES){reT.lastIndex=0;while(m=reT.exec(text))add(m.index,m.index+m[0].length,'title',`"${m[0]}" — 상업 작품·캐릭터·프로그램 이름은 쓰지 않음. '${what}'처럼 일반명사로 씀 (p.18~19)`)}
   const reE=/[A-Za-z][A-Za-z\-]*/g;while(m=reE.exec(text)){if(!EN_OK.includes(m[0].toUpperCase()))add(m.index,m.index+m[0].length,'eng',`영문 "${m[0]}" — 한글로 쓰거나 부득이한 경우인지 확인`)}
   const reB=/(^|\n)\s*(\d{1,2}[.)]|[①-⑳]|[-•·▶◆■□○●※▪]\s?)/g;while(m=reB.exec(text)){const s=m.index+m[1].length;add(s,s+m[0].length-m[1].length,'bullet','문단 구분 기호·번호는 쓰지 않음')}
   const reM=/[~!?♡♥★☆…#@&*^%$=|\\<>{}\[\]“”"'`]/g;while(m=reM.exec(text))add(m.index,m.index+1,'mark',m[0]==='~'?'물결(~) 대신 하이픈(-) 사용':`특수문자 "${m[0]}"`);
@@ -1602,6 +1652,8 @@ function checkText(text,opt={}){
     add(m.index,pe,'praise',`"${w}" — 근거 없이 미화하는 추상 표현이에요. 구체적인 수업 활동·관찰 근거로 바꿔 보세요`,sv)}}
   // 낮추는 말·모호한 평가 (기재 규칙: 무난하게·일부분 지양)
   {const reWk=/(무난하|무난히|일부분)/g;let q;while(q=reWk.exec(text))add(q.index,q.index+q[0].length,'weak',`"${q[0]}" — 낮추는 말이에요. 해낸 범위나 한 일로 씀 (예: "나눗셈을 수행함.")`)}
+  // 교과 칸에 쓰지 않는 부정적 평가 (2026-12-17 66건: '대충 빨리하는 모습')
+  {const reBt=/(대충|건성으로|아무렇게나|얼렁뚱땡|빨리 끝내)/g;let q;while(q=reBt.exec(text))add(q.index,q.index+q[0].length,'neg',`"${q[0]}" — 교과 칸에 부정적 평가는 쓰지 않아요. 해낸 일과 범위로 씀 (예: "그림의 일부를 완성함.")`)}
   // 부정·기대형 어미 — 행발은 관찰형으로, 부정 내용은 누가기록으로
   {const reNg=/((?:필요가|필요) ?있음|요구됨|할 것임|한다면|바람직함|지도가 필요)/g;let q;while(q=reNg.exec(text))add(q.index,q.index+q[0].length,'neg',`"${q[0]}" — 부정·기대형 어미예요. '~하는 모습을 보임', '~이 자라고 있음'처럼 관찰형으로 쓰고, 부정적 내용은 누가기록으로 옮기세요`)}
   // 낮은 수행 횟수 1~4회 (월 1회·주 1회처럼 기간 뜻은 통과)
@@ -1635,9 +1687,18 @@ function checkText(text,opt={}){
   {const reC=/([가-힣]+) 수 있음\./g;let mm;while(mm=reC.exec(text))add(mm.index,mm.index+mm[0].length,'can',`"${mm[0]}" — 금지는 아니지만 지양. 가능성·추측으로 읽히고 성취기준 문장 복사처럼 보일 수 있어요. 실제로 한 일이면 '~함'으로, 어색하면 그대로 둬도 돼요 (학교 안내 정정본)`)}
   {const reSp=/((?<!리)더십|음직)/g;let q;while(q=reSp.exec(text))add(q.index,q.index+q[0].length,'spell',`"${q[0]}" — 맞춤법 (${({'더십':'리더십','음직':'움직'})[q[0]]||'확인'})`)}
   for(const [reS,fix] of SPELL_MAP){reS.lastIndex=0;let q;while(q=reS.exec(text))add(q.index,q.index+q[0].length,'spell',`"${q[0]}" — 맞춤법·띄어쓰기 확인 (→ ${fix})`)}
+  // 조사 '뿐'은 앞말에 붙여 씀 ("안내 뿐 아니라" → "안내뿐 아니라")
+  {const rePp=/([가-힣]{2,}) 뿐(?![가-힣])/g;let q;while(q=rePp.exec(text)){const w=q[1];const j=jong(w[w.length-1]);if(j===4||j===8)continue;add(q.index,q.index+q[0].length,'spell',`"${q[0]}" — 조사 '뿐'은 앞말에 붙여 씀 (→ ${w}뿐)`)}}
+  // 나열은 쉼표 대신 가운뎃점 ("타격, 주루, 수비" → "타격·주루·수비")
+  {const reNa=/([가-힣]{1,6}),\s*([가-힣]{1,6}),\s*([가-힣]{1,6})(?=[\s,의과와등를을이가]|$)/g;let q;
+   while(q=reNa.exec(text)){const it=[q[1],q[2],q[3]].map(w=>w.replace(/(을|를|이|가|은|는|의|에|도|와|과|로)$/,''));
+     if(it.some(w=>!w||/(하고|하여|하며|해서|해|서|며|고|나|지|면|다|임|음|함|는|은|던)$/.test(w)))continue;
+     add(q.index,q.index+q[0].length,'list',`"${q[0]}" — 나열은 쉼표 대신 가운뎃점으로 ("${it.join('·')}")`)}}
   {STIFF_RE.lastIndex=0;let q;while(q=STIFF_RE.exec(text))add(q.index,q.index+q[0].length,'term',`"${q[0]}" — 자연스러운 '친구'로 써 주세요 (친구사랑 행사·교육명은 그대로)`)}
-  josaCheck(text,add);grmCheck(text,add);swapCheck(text,add);commaEndCheck(text,add);
+  josaCheck(text,add);grmCheck(text,add);swapCheck(text,add);commaEndCheck(text,add);try{dupSayCheck(text,add)}catch(e){}
   {const reW=/([가-힣]*(?:길|기를) 바람|[가-힣]*(?:었|았|왔|였|했)으면 (?:함|좋겠음))/g;let q;while(q=reW.exec(text))add(q.index,q.index+q[0].length,'wish',`"${q[0]}" — 교사 입장 표현은 쓰지 않기`)}
+  // 교과 칸의 교사 바람·당부·부족함 지적 (2026-12-17 66건: 도덕 6·10·13·24번 문장 삭제)
+  {const reT=/(바람직하(?:리라|리라고|리라는|리라 봄)|바람직할 것임|발전적일 것임|성장할 것으로 기대|(?:하기를|하도록|하길) (?:바람|바라|기대)|지도를 바람|가정에서[^.]{0,24}(?:지도|관심|협조)|(?:할|될) 수 있는 학생이므로)/g;let q;while(q=reT.exec(text))add(q.index,q.index+q[0].length,'teacher',`"${q[0]}" — 교과 칸에는 교사의 바람·당부·부족함 지적을 쓰지 않아요. 실제로 해낸 일과 드러난 모습만 쓰고 이 내용은 누가기록으로 옮김`)}
   {let pos=0;text.split(/(?<=[.])\s+/).forEach(sen=>{const st=text.indexOf(sen,pos);pos=st+sen.length;const L=sen.replace(/\s/g,'').length;const cm=(sen.match(/,/g)||[]).length;if(L>75||cm>=2)add(st,st+sen.length,'slong',L>75?`한 문장 ${L}자 — 75자 안쪽으로, 두 활동이면 두 문장으로`:`쉼표 ${cm}개로 이어 붙임 — 두 문장으로 나누기`)})}
   {const ex=text.match(/(기대됨|할 것임|성장할 것임|넓어질 것임)/g)||[];if(ex.length>=2){const k=text.lastIndexOf(ex[ex.length-1]);add(k,k+ex[ex.length-1].length,'expect',`앞날 문장이 ${ex.length}개 — 학생당 1문장만`)}}
   try{const band=(typeof window!=='undefined'&&window.__GRADE_BAND)||'56';const gv=(GRADE_VOCAB[band]||{}).ban;if(gv&&band!=='56'){
@@ -1656,6 +1717,12 @@ function checkAll(items,opt={}){
   const map={};
   items.forEach((it,idx)=>sentenceRanges(it.text).forEach(([a,b])=>{const s=it.text.slice(a,b).trim();const k=s.replace(/^\([^)]{1,14}\)\s*/,'');if(k.length>=15)(map[k]=map[k]||[]).push({idx,a,b})}));
   Object.values(map).filter(v=>new Set(v.map(x=>x.idx)).size>1).forEach(v=>v.forEach(x=>{const it=items[x.idx];const others=v.filter(y=>y.idx!==x.idx).map(y=>items[y.idx].id);it.issues.push({s:x.a,e:x.b,id:'dup',sev:2,msg:`${[...new Set(others)].join(', ')} 학생과 같은 문장`})}));
+  // 여러 학생이 똑같은 구절(쉼표 단위)을 쓰는지 — 진로 체험·동아리 문구 중복 (2026-12-17 66건: 진로 5건)
+  {const cm={};items.forEach((it,idx)=>String(it.text||'').split(/[,·]/).map(s=>s.trim()).filter(s=>[...s].length>=18).forEach(s=>{const k=s.replace(/\s/g,'');(cm[k]=cm[k]||[]).push({idx,s})}));
+    Object.values(cm).filter(v=>new Set(v.map(x=>x.idx)).size>1).forEach(v=>{const who=[...new Set(v.map(x=>x.idx))];
+      v.forEach(x=>{const it=items[x.idx];const i=it.text.indexOf(x.s);if(i<0)return;
+        if(it.issues.some(y=>y.id==='dup'&&y.s<=i&&y.e>=i+x.s.length))return;
+        it.issues.push({s:i,e:i+x.s.length,id:'dup',sev:2,msg:`${who.filter(j=>j!==x.idx).map(j=>items[j].id).join(', ')} 학생과 같은 구절("${x.s.slice(0,16)}…") — 역할·체험한 것을 다르게 씀`})})})}
   if(items.length>=5){const endMap={};items.forEach((it,idx)=>sentenceRanges(it.text).forEach(([a,b])=>{const s=it.text.slice(a,b).trim();const w=s.replace(/[.]$/,'').split(/\s+/);if(w.length<3)return;const key=w.slice(-2).join(' ');(endMap[key]=endMap[key]||[]).push({idx,a,b})}));
     Object.entries(endMap).forEach(([key,v])=>{const who=new Set(v.map(x=>x.idx));if(who.size>=Math.max(3,Math.ceil(items.length*0.5)))v.forEach(x=>items[x.idx].issues.push({s:x.a,e:x.b,id:'endrep',sev:3,msg:`반 ${who.size}명이 같은 끝맺음 "…${key}." — 획일적으로 보일 수 있어요`}))})}
   const all=[];items.forEach((it,idx)=>sentenceRanges(it.text).forEach(([a,b])=>{const s=it.text.slice(a,b).trim();if(s.length>=12)all.push({idx,a,b,s})}));
@@ -1965,6 +2032,15 @@ const COMMON_RULES=`[2026학년도 학교생활기록부 기재요령(초등) �
 - 행발: 5문장 180~240자(4반 점검표 수정본 179~235자). 학습 태도·교우 관계·생활 습관·그 학생만의 강점·발전 가능성 순서. '~할 필요가 있음', '~이 요구됨', '~한다면'은 쓰지 않고 '~하는 힘이 자라고 있음', '~하는 모습을 보임', '~을 넓혀 감'처럼 관찰형으로 씀. 부정적 내용은 본문에서 빼서 누가기록으로 옮기고, '~이 기대됨'은 되도록 쓰지 않음(반 10% 이하).
 - 창체: 자율·자치는 실시한 활동 중 2~3개만 골라 3~4문장 180~230자, 행사명은 '다모임'·'해피바이러스 축제(2026.10.20.)'·'공동체 놀이'·'진로 소논문 쓰기'·'학년 체육 행사'(대회 금지). 동아리는 '(부서명) 한 일과 모습' 60~90자로 학기별 한 줄씩 줄을 바꿔 쓰고 한 줄에 붙이지 않음(대결·대회 표현 금지, 구경한 듯한 문장 금지). 진로는 1문장 80~110자 '충북진로교육원 ○○마을에서 …하고, △△마을에서 …함.' 형식으로 마을 이름을 넣고, 다녀온 마을을 모르면 지어내지 않음.
 - 문장 사이는 마침표 뒤 한 칸('씀.평소'처럼 붙이지 않음). 단위는 '2m' 대신 '2미터'.
+[실제 교정에서 확인된 규칙 (2026.12.17. 6학년 교차 점검 66건) — 위 규칙과 같은 무게로 지킴]
+- 상업 작품 이름 금지: 애니메이션·방송 프로그램·게임·앱의 제목과 등장인물 이름, 프로그램 상호명(디자인 도구 포함)은 쓰지 않고 '애니메이션', '영상', '프로그램', '디자인 도구', '온라인 게시판'처럼 일반명사로 씀. '○○ 편을 시청 후'는 '애니메이션을 시청한 후'로 씀.
+- 교과 칸에 교사 바람·당부·부족함 지적 금지: '~하기를 바람', '~한다면 더 발전적일 것임', '~한다면 바람직하리라 봄', '대충 빨리하는 모습', '누구보다 잘할 수 있는 학생이므로', '가정에서도 지도를 바람', '~할 수 있는 학생이므로 ~한다면 성취도가 높게 나타날 것임' 같은 문장은 교과 '성취수준 및 특기사항'에 쓰지 않음. 그 내용은 누가기록으로 옮기고 교과 칸에는 실제로 해낸 일과 드러난 모습만 씀.
+- 같은 말 반복 금지: 한 글 안에서 같은 명사·목적어·서술어를 두 번 쓰지 않음('환경을 아끼며 지구의 환경을', '남북 분단 상황으로 … 상황을', '글을 쓰고 … 글을 씀', '안내하며 … 안내함'). 뒤에 나오는 말은 '자연을', '문제를', '고쳐 씀', '알려 줌'처럼 다른 낱말로 바꿈.
+- 목적어 두 개 금지: 한 문장에 목적어를 겹쳐 쓰지 않음('선의 흐름을 의도에 맞게 글씨를 씀' → '선의 흐름을 살려 의도에 맞게 글씨를 씀', '두 가지 대상을 여러 측면에서 차이점을 구별함' → '두 대상의 크기와 속도를 비교하여 차이점을 구별함').
+- 맞춤법·띄어쓰기: '글짓기 함' 대신 '짧은 글로 지음', '시청 후'는 '시청한 후', '교통수단'(한 낱말), '안내뿐'(조사는 붙여 씀), '전교 학생자치회', '여학생 배드민턴'(종목명은 띄어 씀), '자연을 아껴야 함이 지속가능한 삶임을' 대신 '자연을 아끼는 것이 지속가능한 삶임을', '배려, 화합하는' 대신 '서로 배려하고 화합하는'.
+- 나열은 쉼표 대신 가운뎃점: '타격, 주루, 수비' → '타격·주루·수비', '담배꽁초, 비닐, 간식 포장지' → '담배꽁초·비닐·간식 포장지'.
+- 주제는 따옴표 없이: "'사이클 선수의 실제 모습'을 주제로" 대신 "사이클 선수의 실제 모습을 주제로". 따옴표·물음표를 쓰지 않음.
+- 진로 활동은 학생마다 다른 문구로: 같은 기관·마을 체험이라도 '전통 타악기 합주에 참여하고 성우의 목소리 연기를 체험하며' 같은 구절을 여러 학생에게 똑같이 쓰지 않고, 학생이 맡은 역할과 체험한 것을 다르게 씀.
 [충청북도 2026 기준 — 학업성적관리 시행 지침(2026.2.)·생기부 연수(2026.9.)]
 - 서식 이름은 '성취수준 및 특기사항'임(2026 개정). 성취수준 특성은 모든 학생, 개개인의 특기사항은 있는 경우에만 씀.
 - 창의적 체험활동 이수시간은 입력하지 않음(지침 제13조②). 영역 특기사항에 'OO시간' 같은 이수시간을 쓰지 않고 활동 내용·참여도·행동의 변화로 씀. 봉사활동실적의 시간은 그 칸에만 씀.
@@ -1981,7 +2057,9 @@ const STYLE_GUIDE=`[학년 기재 스타일 — 기재요령 다음 순위 (생�
 - 또래 학생은 '친구'라고 자연스럽게 씀('친구사랑' 행사·교육 이름만 그대로).
 - 수준은 어휘를 새로 쓰지 않고 ①정도 부사 ②성취 동사 ③태도 서술을 함께 낮춰 만듦(가장 높은 수준: 정확하게·구체적으로 + 찾아내고·만들어 냄 + 주도적으로 / 중간: 부사 없이 이해함·참여함 + 흥미를 가짐 / 가장 낮은 수준: 일부·다소 + 교사의 도움을 받아·안내에 따라 + ~하려고 노력함).
 - '하'는 실패를 쓰지 않음: 미흡·부족·못함·틀림·~하지 못함 대신 수행 조건(도움·범위·절차)을 붙여 완곡하게 씀.
-- 수준이 낮을수록 문장은 짧고 개념 수가 적음. 교과서·작품의 구체적 이름은 가장 높은 수준 문장에만 씀.`;
+- 수준이 낮을수록 문장은 짧고 개념 수가 적음. 교과서·작품의 구체적 이름은 가장 높은 수준 문장에만 씀.
+- 같은 낱말·같은 목적어·같은 서술어를 한 글에서 두 번 쓰지 않음. 뒤에 또 나올 말은 다른 낱말로 바꿈('환경을 … 환경을' → '환경을 … 자연을').
+- 목적어와 서술어를 한 짝으로 맞춤('흐름을 … 글씨를 씀'처럼 목적어가 둘이면 동사를 넣어 나눔).`;
 const AI_TONE=`[문장 다듬기 — 가장 후순위. 기재요령·학교 안내·학년 기재 스타일과 부딪히면 언제나 그쪽을 따름]
 - 교사가 관찰한 행동을 담백하게 적는 말투로 씀. 꾸미는 말보다 학생이 실제로 한 행동을 먼저 씀.
 - 과한 칭찬·추상적 미사여구 금지: '현명하다', '논리적이다', '탁월하다', '완벽하다', '최고 수준', '압도적', '천재', '독보적', '빈틈없다', '흠잡을 데 없다', '감동적', '경이롭다', '매우 우수함', '매우 훌륭함', '뛰어나다' 같은 미화 대신, 성취기준에 근거한 구체적 활동과 변화 모습만 담백하고 객관적으로 서술함.
@@ -1992,7 +2070,8 @@ const AI_TONE=`[문장 다듬기 — 가장 후순위. 기재요령·학교 안�
 - '파악함', '바르게', '올바르게', '명확하게', '꼼꼼하게'도 한 학생 글에 한 번까지만 씀. 문장 끝은 학생이 실제로 한 행동 동사(설명함, 비교함, 구분함, 찾아 씀, 정리함, 발표함, 간추림, 평가함 등)로 바꿔 가며 씀. '주도적으로'는 입력 자료에 자기주도 관련 내용이 있을 때만 씀.
 - 문장 첫머리를 '또한', '특히', '아울러'로 시작하지 않음. 한 문장에 '~하며 ~하고 ~함'처럼 동작을 셋 넘게 잇지 않음.
 - 자동 생성기(문수네집 같은 도구)에서 흔히 나오는 표현도 쓰지 않음: '가치를 정립함', '성찰함', '다각도로 조사', '논리적으로 설명함', '논리적으로 분석', '효과적으로 연결', '체계적으로 분석', '조화롭고 아름답게', '명확히 이해하고', '명확하게 설명함', '핵심임을', '깊이 있게', '지식 공유 활동', '미래가치', '정교하게', '매우 잘', '탁월', '최상', '우수하', '훌륭'. 대신 '무엇을 했는지 + 어떤 모습이었는지'를 담백하게 씀.
-- 이 표현들을 피하느라 명사형 어미, 입력 자료의 사실 범위, 성취수준을 바꾸지 않음.`;
+- 이 표현들을 피하느라 명사형 어미, 입력 자료의 사실 범위, 성취수준을 바꾸지 않음.
+- '~을 통해'는 '~으로'(면담을 통해 → 면담으로), '다양한'은 '여러', '체계적으로'는 '차례대로', '효과적으로'는 '알맞게'로 바꿔 씀. '~을 통해'가 꼭 필요하면 '~하면서'·'~하여'로 풀어 씀.`;
 const G_SUBJ=`[교과 '성취수준 및 특기사항' 원칙(p.90, p.99)]
 - 성취기준(평가요소) 하나당 한 문장을 기본으로 하고 평가요소 순서대로 씀. 문장 틀: [학습 내용·활동] + [방법·근거] + [수행 수준 서술어]함.
 - 체육의 낮은 횟수·기록 숫자(1회, 3회 등)는 쓰지 않고 참여 모습으로 씀.
@@ -2889,7 +2968,7 @@ async function kbSearchNow(){const inp=document.getElementById('kbQ');if(!inp)re
   if(!obj)obj=kbLocalSearch(q,KB.type||'');
   if(seq!==kbTid)return; kbRenderResults(obj,q,src)}
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='kbQ'&&e.key==='Enter'){e.preventDefault();kbSearchNow()}});
-try{window.__WN={get S(){return S},get KB(){return KB},get APP_VER(){return APP_VER},get srchState(){return srchState},get kbStdCache(){return kbStdCache},get kbCreCache(){return kbCreCache},get kbStdCacheKey(){return kbStdCache.key},fixTerms:fixTerms,checkText:checkText,checkAll:checkAll,swapCheck:swapCheck,lvLenBands:lvLenBands,GRADE_VOCAB:GRADE_VOCAB,LV_LADDER:LV_LADDER,STIFF_TERM:STIFF_TERM,stdMeta:stdMeta,kbSearchNow:kbSearchNow,aiEffective:aiEffective,paintKbPill:paintKbPill};}catch(e){}
+try{window.__WN={get S(){return S},get KB(){return KB},get APP_VER(){return APP_VER},get srchState(){return srchState},get kbStdCache(){return kbStdCache},get kbCreCache(){return kbCreCache},get kbStdCacheKey(){return kbStdCache.key},fixTerms:fixTerms,checkText:checkText,checkAll:checkAll,swapCheck:swapCheck,dupSayCheck:dupSayCheck,TITLES:TITLES,lvLenBands:lvLenBands,GRADE_VOCAB:GRADE_VOCAB,LV_LADDER:LV_LADDER,STIFF_TERM:STIFF_TERM,stdMeta:stdMeta,kbSearchNow:kbSearchNow,aiEffective:aiEffective,paintKbPill:paintKbPill};}catch(e){}
 
 function aiEffective(){const m=S.ai.mode||'auto';const M=window.MultiAI;
   if(m==='manual')return 'manual';if(m==='canvas')return 'canvas';
@@ -3354,7 +3433,7 @@ function renderSubj(){
   <div class="row" style="margin-top:16px;border-top:1px solid var(--rule);padding-top:16px"><button class="btn pri" data-act="subjGen">✨ ${esc(s.name)} 평가 문장 생성하기${s.mode==='total'?` (학생당 ${((s.total||{}).unit||'sent')==='sent'?((s.total||{}).sent||5)+'문장':'글자 수'})`:''}</button><span class="prog" id="subjProg"></span></div>
   ${S.subjects.length>1?`<div class="box2" style="margin-top:12px"><div class="row between"><div><b>📚 모든 과목 한 번에</b><div class="note">${S.subjects.map(x=>{const w=subjReady(x);return `${esc(x.name)} ${w?`<span style="color:var(--red)">(${w})</span>`:'✓'}`}).join(' · ')}</div></div><button class="btn pri" data-act="genAllX">모든 과목 생성 + 엑셀 받기</button><button class="btn" data-act="genAll">생성 + 합치기만</button></div><div class="prog" id="allProg"></div></div>`:''}`;
 }
-const GATE_IDS=['ban','end','bullet','eng','mark','std','exag','praise','term','slong','can','swap','commaend']
+const GATE_IDS=['ban','end','bullet','eng','mark','std','exag','praise','term','slong','can','swap','commaend','title','teacher','gradevocab']
 async function gate(map,stds){
   let termFix=0;
   for(const no of Object.keys(map)){const t=map[no];if(typeof t!=='string')continue;const ft=fixTerms(t);if(ft!==t){termFix+=(t.match(STIFF_RE)||[]).length;map[no]=ft}}
@@ -3362,6 +3441,7 @@ async function gate(map,stds){
   for(const [no,t] of Object.entries(map)){if(!t)continue;const is=checkText(t,{stds:stds||[]}).filter(x=>GATE_IDS.includes(x.id));if(is.length)bad.push({번호:+no,글:t,문제:[...new Set(is.map(x=>x.msg))]})}
   if(!bad.length||aiEffective()==='manual')return {map,fixed:termFix};
   try{const j=await askJSON(`아래 학교생활기록부 글에서 '문제'로 지적된 부분만 기재요령에 맞게 고쳐라. 나머지 내용과 길이는 유지하고 새로운 사실을 추가하지 마라.
+${gradeVocabBlock()}
 ${COMMON_RULES}
 ${STYLE_GUIDE}
 ${AI_TONE}
