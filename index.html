@@ -657,6 +657,16 @@ table.bkt .hit{background:var(--redbg);border-radius:4px;padding:0 2px}
   .bksum b{font-size:20px}
   table.bkt col.c-no{width:22%}table.bkt col.c-q{width:40%}table.bkt col.c-msg{width:38%}
 }
+
+/* 지식 검색(D1) */
+#kbOut mark{background:var(--yel);color:inherit;border-radius:3px;padding:0 1px}
+#kbOut .kbgrp{margin-top:10px}
+#kbOut .kbgrp>h3{font-size:14px;margin:8px 0 4px;color:var(--main)}
+#kbOut .kbres{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);margin-bottom:6px}
+#kbOut .kbres .kbt{font-weight:700;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#kbOut .kbres .kbb{font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:keep-all;margin-top:3px}
+#kbPill.ok b{color:var(--ok)}
+
 </style>
 </head>
 <body>
@@ -691,6 +701,7 @@ table.bkt .hit{background:var(--redbg);border-radius:4px;padding:0 2px}
       <span class="pill flat" id="gradeNow">현재 설정: <b id="gradeLbl"></b></span>
       <span class="savest" id="saveState"></span>
       <button class="pill" id="aiPill">AI: <b id="aiState">확인 중</b></button>
+      <button class="pill" id="kbPill" data-act="kbOpen" title="성취기준·예시·기재 규칙 지식 검색 — D1 연결 시 서버 검색, 아니면 내장 자료"><span aria-hidden="true">🗄️</span> 지식 <b id="kbState">확인 중</b></button>
       <button class="pill cbpill" data-act="cbOpen" id="cbBtn" title="충북 2026 기재·성적 핵심 가이드 (학업성적관리 지침·생기부 연수·학교자율시간)"><span aria-hidden="true">✦</span> 충북 2026</button>
       <button class="pill" id="schoolBtn" data-act="schoolOpen" title="우리 학교 규칙 설정 (파일을 올려 맞춤 전환)">🏫 학교 규칙</button>
       <button class="pill iconpill" data-act="fsCycle" id="fsBtn" title="글씨 크기 바꾸기 (보통 → 크게 → 아주 크게)" aria-label="글씨 크기 바꾸기">가</button>
@@ -1146,6 +1157,15 @@ table.bkt .hit{background:var(--redbg);border-radius:4px;padding:0 2px}
   <div class="row between"><h2 style="margin:0">성취기준·성취수준</h2><button class="btn sm ghost" data-act="stdClose">닫기</button></div>
   <div id="stdBody" style="margin-top:10px"></div>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-act="stdClose">닫기</button></div>
+</div></div>
+
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="kbTitle" id="mKb"><div class="box" style="max-width:780px">
+  <div class="row between" style="gap:8px"><h2 id="kbTitle" style="margin:0">🗄️ 지식 검색</h2><button class="btn sm ghost" data-act="kbClose">닫기</button></div>
+  <p class="note" id="kbMode" style="margin-top:6px">성취기준·창체 예시·기재 규칙·학년 기준을 한 번에 찾아요.</p>
+  <div class="row" style="margin-top:8px"><input type="text" id="kbQ" placeholder="예: 토의, 분수, 축제, 학교폭력, 금지어, 다채움, 서논술형" style="flex:1 1 14em" aria-label="지식 검색어"><button class="btn pri" data-act="kbGo">검색</button></div>
+  <div class="sembar" id="kbTypes" style="margin-top:6px"><span class="note">찾을 곳</span><button class="chip on" data-act="kbType" data-v="">전체</button><button class="chip" data-act="kbType" data-v="standards">성취기준</button><button class="chip" data-act="kbType" data-v="examples">예시</button><button class="chip" data-act="kbType" data-v="rules">규칙</button><button class="chip" data-act="kbType" data-v="grades">학년 기준</button></div>
+  <div id="kbOut" style="margin-top:10px;max-height:62vh;overflow:auto"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri" data-act="kbClose">닫기</button></div>
 </div></div>
 
 <div id="toast" role="status"></div>
@@ -1773,15 +1793,21 @@ function renderCreRef(){
     sel.innerHTML='<option value="">자동 (체크한 활동에서)</option>'+list.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
     sel.value=c.refTopic&&list.includes(c.refTopic)?c.refTopic:'';}
   const nEl=document.getElementById('creN');if(nEl)nEl.value=String(c.refN);
+  const kbKey=q?('q|'+q):('t|'+area+'|'+topic);
+  const kbOn=typeof KB!=='undefined'&&KB.on;
+  const kbRows=(kbOn&&typeof kbCreCache!=='undefined'&&kbCreCache.key===kbKey)?kbCreCache.rows:null;
   creShown=[];
   if(q){
-    Object.keys(CRE_REF_POOL).forEach(a=>Object.keys(CRE_REF_POOL[a]).forEach(t=>(CRE_REF_POOL[a][t]||[]).forEach(s=>{if(s.includes(q)||t.includes(q))creShown.push({a,t,s})})));
+    if(kbRows)creShown=kbRows.map(x=>({a:x.area,t:x.topic,s:x.text}));
+    else Object.keys(CRE_REF_POOL).forEach(a=>Object.keys(CRE_REF_POOL[a]).forEach(t=>(CRE_REF_POOL[a][t]||[]).forEach(s=>{if(s.includes(q)||t.includes(q))creShown.push({a,t,s})})));
   }else{
-    creShown=((CRE_REF_POOL[area]||{})[topic]||[]).map(s=>({a:area,t:topic,s}));
+    if(kbRows&&topic)creShown=kbRows.map(x=>({a:x.area,t:x.topic,s:x.text}));
+    else creShown=((CRE_REF_POOL[area]||{})[topic]||[]).map(s=>({a:area,t:topic,s}));
   }
+  if(kbOn){if(q)try{kbCreQueue('q','','',q)}catch(e){}else if(topic)try{kbCreQueue('t',area,topic,'')}catch(e){}}
   const note=document.getElementById('creNote');
-  if(note)note.innerHTML=q?`검색 <b>${esc(q)}</b> · ${creShown.length}문장 (전체 ${creTotal()}문장)`
-    :(topic?`<b>${esc(topic)}</b> ${creShown.length}문장 · 생성할 때 이 주제에서 <b>${c.refN}</b>문장을 소재로 넘겨요. 그대로 베끼지 않고 새로 쓰도록 프롬프트에 넣어 두었어요.`
+  if(note)note.innerHTML=q?`검색 <b>${esc(q)}</b> · ${creShown.length}문장 (전체 ${creTotal()}문장)${kbRows?' · <b>D1 서버</b> 검색':''}`
+    :(topic?`<b>${esc(topic)}</b> ${creShown.length}문장${kbRows?' <span class="note">· D1</span>':''} · 생성할 때 이 주제에서 <b>${c.refN}</b>문장을 소재로 넘겨요. 그대로 베끼지 않고 새로 쓰도록 프롬프트에 넣어 두었어요.`
       :`이 영역의 활동과 맞는 참고 주제가 없어요 — <b>참고 주제</b>를 직접 고르면 그 문장을 넘기고, 그대로 두면 넘기지 않아요.`);
   box.innerHTML=creShown.length?creShown.map((x,i)=>`<div class="res"><span class="cre-s">${esc(x.s)}${q?` <span class="note">· ${esc(x.a)} / ${esc(x.t)}</span>`:''}</span><span class="cre-b"><button class="btn sm ghost" data-act="creCopy" data-i="${i}">복사</button><button class="btn sm ghost" data-act="creCtx" data-i="${i}">맥락+</button></span></div>`).join('')
     :`<p class="note">${q?'검색 결과가 없어요. 다른 낱말로 찾아보세요.':(topic?'이 주제의 참고 문장이 없어요.':'이 영역의 활동과 맞는 참고 주제가 없어요 — 참고 주제를 직접 고르거나 0으로 두면 넘기지 않아요.')}</p>`;
@@ -2180,7 +2206,7 @@ function dropZone(zone,input,fn){
 /* ---------- AI ---------- */
 /* Gemini Canvas(gemini.google.com 공유 앱) 안에서는 API 키 없이(apiKey="") Gemini를 호출할 수 있음.
    Canvas에서 다른 모델 이름을 써야 하면 아래 CANVAS_MODEL 한 줄만 바꾸면 됨. */
-const APP_VER='2026.12.16-8';
+const APP_VER='2026.12.17-1';
 const CANVAS_MODEL=window.__CANVAS_MODEL||'gemini-3-flash-preview';
 /* 캔버스의 키 없는 호출은 그때그때 캔버스가 허용한 모델 하나만 돼요. 안 되면 아래 순서로 낮은 모델까지 차례로 시도해요. */
 const CANVAS_FALLBACK=[CANVAS_MODEL,'gemini-3-flash-preview','gemini-2.5-flash-preview-09-2025','gemini-2.5-flash-preview-05-20','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite-preview','gemini-3.5-flash','gemini-2.0-flash'].filter((x,i,a)=>x&&a.indexOf(x)===i);
@@ -2624,6 +2650,113 @@ async function gfetch(url,init,label){
 /* 이 홈페이지는 Cloudflare Worker의 /api/gemini 로 서버에 저장한 키를 써서 바로 동작한다. */
 /* 이 홈페이지는 Cloudflare Worker의 /api/gemini(서버 Gemini)와 /api/ai(멀티 AI 중계)를 쓴다. */
 const AI_SERVER=(()=>{try{if(location.protocol!=='https:'||IN_CANVAS)return false;const h=location.hostname;if(/\.github\.io$/.test(h)||/githubusercontent\.com$/.test(h))return false;return true}catch(e){return false}})();
+/* ================= 지식베이스(D1) — 성취기준·예시·기준 검색 + 내장 폴백 =================
+   D1이 연결된 Cloudflare 주소에서는 /api/kb/* 로 검색하고, GitHub Pages·오프라인·D1 없음에서는
+   index.html 안의 내장 데이터(STD56_FULL·CRE_REF_POOL·GOOD_EX·RULES·MJ_GRADE_2026)로 똑같이 찾는다. */
+const KB={on:false,checked:false,info:null,ms:0,fails:0,stdMeta:{},type:''};
+let kbInitP=null;
+function kbPossible(){try{return /^https?:$/.test(location.protocol)&&!IN_CANVAS&&!/\.github\.io$/.test(location.hostname)&&!/githubusercontent\.com$/.test(location.hostname)&&!/\/winter-neis-master\//.test(location.pathname)}catch(e){return false}}
+async function kbInit(){if(!kbPossible()){KB.checked=true;KB.on=false;try{paintKbPill()}catch(e){}return KB} if(kbInitP)return kbInitP; KB.checked=true;
+  kbInitP=(async()=>{const t0=performance.now(); try{const r=await fetch('/api/kb/meta',{cache:'no-store'});const j=await r.json().catch(()=>({}));if(r.ok&&j&&j.ok&&j.db){KB.on=true;KB.info=j;KB.ms=Math.round(performance.now()-t0)}}catch(e){} try{paintKbPill()}catch(e){} return KB})(); return kbInitP}
+function kbCountText(){const i=KB.info; if(!i||!i.counts)return ''; const c=i.counts; return `성취기준 ${c.standards||0} · 예시 ${c.examples||0} · 규칙 ${c.rules||0} · 기준 ${c.grades||0}`}
+function paintKbPill(){const b=document.getElementById('kbPill'),s=document.getElementById('kbState'); if(!b||!s)return;
+  if(!kbPossible()){s.textContent='내장';b.classList.remove('ok');b.title='이 주소에는 D1 서버가 없어 내장 자료로 찾아요';return}
+  if(KB.on){s.textContent='연결';b.classList.add('ok');b.title='Cloudflare D1 지식 연결됨'+(KB.info&&KB.info.built?' ('+KB.info.built+')':'')+' · '+kbCountText();}
+  else{s.textContent=KB.checked?'내장':'확인 중';b.classList.remove('ok');b.title='D1에 연결하지 못해 내장 자료로 찾아요';}
+}
+async function kbFetch(path,params,ms=4500){if(!kbPossible())throw new Error('offline'); if(!KB.checked||!KB.on)await kbInit(); if(!KB.on)throw new Error('nodb');
+  const qs=new URLSearchParams(); Object.keys(params||{}).forEach(k=>{const v=params[k];if(v!==''&&v!=null)qs.set(k,v)});
+  const ctl=new AbortController(),tid=setTimeout(()=>ctl.abort(),ms);
+  try{const r=await fetch(path+(qs.toString()?'?'+qs.toString():''),{signal:ctl.signal,cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok||!j||j.ok===false)throw new Error((j&&j.error)||('HTTP '+r.status));return j}
+  catch(e){KB.fails++; if(KB.fails>=3){KB.on=false;try{paintKbPill()}catch(x){}} throw e} finally{clearTimeout(tid)}}
+function kbRememberStd(items){try{(items||[]).forEach(x=>{if(x&&x.c)KB.stdMeta[x.c]=x})}catch(e){}}
+function kbFlat(v){if(v==null)return '';if(typeof v==='string')return v;if(typeof v==='number'||typeof v==='boolean')return String(v);if(Array.isArray(v))return v.map(kbFlat).join(' ');if(typeof v==='object')return Object.keys(v).map(k=>kbFlat(v[k])).join(' ');return ''}
+
+/* ── (1) 성취기준 검색: D1 /api/kb/standards 우선, 실패 시 내장 STD56_FULL ── */
+const kbStdCache={key:'',list:null,items:null,ms:0};
+const kbStdPending={};
+function kbStdKey(st){return [st.f||'',st.sem||'',st.unit||'',String(st.q||'').trim()].join('|')}
+function kbStdQueue(i){try{
+  if(!KB.on)return; const st=srchState[i]; if(!st)return;
+  const key=kbStdKey(st); if(!key.replace(/\|/g,''))return;
+  if(kbStdCache.key===key||kbStdPending[key])return;
+  kbStdPending[key]=1;
+  setTimeout(async()=>{try{const j=await kbFetch('/api/kb/standards',{q:String(st.q||'').trim(),subj:st.f||'',sem:st.sem||'',unit:st.unit||'',limit:300},3500);
+      if(kbStdKey(st)!==key)return;
+      kbStdCache.key=key; kbStdCache.items=j.items||[]; kbStdCache.list=(j.items||[]).map(x=>[x.c,x.b]); kbStdCache.ms=j.ms||0; kbRememberStd(j.items);
+      Object.keys(srchState).forEach(k=>{const s2=srchState[k];if(s2&&kbStdKey(s2)===key){try{renderStdList(+k)}catch(e){}}});
+    }catch(e){}finally{delete kbStdPending[key]}},180);
+}catch(e){}}
+
+/* ── (2) 창체 참고 예시 검색: D1 /api/kb/examples 우선, 실패 시 내장 CRE_REF_POOL ── */
+const kbCreCache={key:'',rows:null,ms:0};
+const kbCrePending={};
+function kbCreQueue(type,area,topic,q){try{
+  if(!KB.on)return; const key=type==='q'?('q|'+q):('t|'+(area||'')+'|'+(topic||''));
+  if((type==='t'&&!topic)||!key)return; if(kbCreCache.key===key||kbCrePending[key])return;
+  kbCrePending[key]=1;
+  setTimeout(async()=>{try{
+      const j=type==='q'?await kbFetch('/api/kb/examples',{q,limit:80},3500):await kbFetch('/api/kb/examples',{kind:'cre',area,topic,limit:200},3500);
+      if(type==='q'&&(creSt().refQ||'').trim()!==q&&kbCreCache.key===key)return;
+      kbCreCache.key=key; kbCreCache.rows=j.items||[]; kbCreCache.ms=j.ms||0;
+      const c2=creSt();
+      if(type==='q'&&(c2.refQ||'').trim()===q)try{renderCreRef()}catch(e){}
+      else if(type==='t'&&!(c2.refQ||'').trim()&&creTopicNow()===topic&&(c2.area||'')===area)try{renderCreRef()}catch(e){}
+    }catch(e){}finally{delete kbCrePending[key]}},160);
+}catch(e){}}
+
+/* ── (3) 지식 통합 검색 (mKb 모달): D1 /api/kb/search 우선, 실패 시 내장 자료 ── */
+let kbTid=0;
+function kbHi(text,q){let s=esc(String(text||''));String(q||'').split(/\s+/).filter(w=>w.length>=2).slice(0,6).forEach(w=>{try{const ew=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');s=s.replace(new RegExp(ew,'gi'),m=>'<mark>'+m+'</mark>')}catch(e){}});return s}
+function kbCut(s,n){s=String(s||'');return s.length>n?s.slice(0,n)+'…':s}
+function kbOpenModal(){const m=document.getElementById('mKb');if(!m)return;m.classList.add('on');try{kbInit()}catch(e){}
+  const mode=document.getElementById('kbMode'); if(mode){mode.innerHTML=KB.on?`<b>D1 서버 연결됨</b> · ${esc(kbCountText())}${KB.info&&KB.info.built?' · 기준일 '+esc(KB.info.built):''} · FTS5 검색`:'<b>내장 자료</b> — D1 서버에 연결되지 않았거나 이 주소에는 서버가 없어 index.html 안의 같은 자료에서 찾아요.';}
+  const inp=document.getElementById('kbQ'); if(inp){try{inp.focus()}catch(e){} if(inp.value.trim()&&!(document.getElementById('kbOut')||{}).innerHTML)kbSearchNow()}}
+function kbRenderResults(g,q,src){const out=document.getElementById('kbOut');if(!out)return;
+  const Sd=g.standards||[],Ex=g.examples||[],Ru=g.rules||[],Gr=g.grades||[];const tot=Sd.length+Ex.length+Ru.length+Gr.length;
+  const how=src==='api'?'<b>D1 서버</b> FTS5 검색':'<b>내장 자료</b> 검색';
+  if(!tot){out.innerHTML=`<p class="note">‘${esc(q)}’에 맞는 자료가 없어요. 다른 낱말로 찾아보세요. (${how})</p>`;return}
+  let h=`<p class="note">‘${esc(q)}’ 결과 <b>${tot}</b>건 · ${how}${src==='api'&&KB.ms?' · '+KB.ms+'ms':''}</p>`;
+  if(Sd.length)h+=`<div class="kbgrp"><h3>📘 성취기준 ${Sd.length}</h3>`+Sd.map(x=>`<div class="kbres"><div class="kbt"><button class="btn sm ghost" data-act="kbStd" data-code="${esc(x.c)}" title="성취기준 원문·성취수준 보기">${esc(x.c)}</button> <span class="badge">${esc(x.s||'')}</span> <span class="note">${esc(x.a||'')} · ${esc(x.u||'')} · ${esc(x.t||'')}</span></div><div class="kbb">${kbHi(x.b,q)}</div></div>`).join('')+'</div>';
+  if(Ex.length)h+=`<div class="kbgrp"><h3>💬 예시 문장 ${Ex.length}</h3>`+Ex.map(x=>`<div class="kbres"><div class="kbt"><span class="note">${esc(x.area||'')} / ${esc(x.topic||'')}${x.src?' · '+esc(x.src):''}</span></div><div class="kbb">${kbHi(x.text,q)}</div></div>`).join('')+'</div>';
+  if(Ru.length)h+=`<div class="kbgrp"><h3>📏 규칙·지침 ${Ru.length}</h3>`+Ru.map(x=>`<div class="kbres"><div class="kbt"><span class="badge">${esc(x.kind||'')}</span> ${kbHi(x.title||'',q)}${x.ref?` <span class="note">${esc(x.ref)}</span>`:''}</div>${x.body?`<div class="kbb">${kbHi(kbCut(x.body,500),q)}</div>`:''}</div>`).join('')+'</div>';
+  if(Gr.length)h+=`<div class="kbgrp"><h3>🏫 학년 기준 ${Gr.length}</h3>`+Gr.map(x=>`<div class="kbres"><div class="kbt">${kbHi(x.label||x.id||'',q)} <span class="note">${esc(x.kind||'')}</span></div>${x.body?`<div class="kbb">${kbHi(kbCut(x.body,500),q)}</div>`:''}</div>`).join('')+'</div>';
+  out.innerHTML=h}
+function kbLocalSearch(q,type){
+  const want=k=>!type||type===k||type===k.replace(/s$/,'')||(type==='std'&&k==='standards')||(type==='ex'&&k==='examples')||(type==='rule'&&k==='rules')||(type==='grade'&&k==='grades');
+  const nq=ns(q),low=String(q).toLowerCase(); const g={standards:[],examples:[],rules:[],grades:[]};
+  if(want('standards'))g.standards=STD56_FULL.filter(x=>ns([x.c,x.s,x.a,x.u,x.t,x.b,(x.lv||{}).상,(x.lv||{}).중,(x.lv||{}).하].join(' ')).includes(nq)).slice(0,8).map(x=>({c:x.c,s:x.s,a:x.a,u:x.u,t:x.t,b:x.b}));
+  if(want('examples')){
+    Object.keys(CRE_REF_POOL).forEach(a=>Object.keys(CRE_REF_POOL[a]).forEach(t=>(CRE_REF_POOL[a][t]||[]).forEach(s=>{if(g.examples.length<8&&(s.includes(q)||t.includes(q)||a.includes(q)))g.examples.push({area:a,topic:t,text:s,src:'창체 참고 예시'})})));
+    const G=goodEx();
+    if(G&&g.examples.length<8){Object.keys(G['과목별_예시']||{}).forEach(sub=>(G['과목별_예시'][sub]||[]).forEach(x=>{if(g.examples.length<8&&(String(x.text||'').includes(q)||sub.includes(q)))g.examples.push({area:sub,topic:'과목별 예시',text:x.text,src:x.src||'GOOD_EX'})}))}
+  }
+  if(want('rules')){
+    RULES.forEach(r=>{if(g.rules.length<8&&(String(r.id).toLowerCase().includes(low)||String(r.label).includes(q)||String(r.ref).includes(q)))g.rules.push({kind:'checkrule',title:r.label,body:'검사 규칙 id: '+r.id,ref:r.ref,sev:r.sev})});
+    const G=goodEx();
+    if(G){Object.keys(G['금지_사전']||{}).forEach(cat=>(G['금지_사전'][cat]||[]).forEach(w=>{if(g.rules.length<8&&(w.includes(q)||cat.includes(q)))g.rules.push({kind:'banword',title:w,body:cat+' 금지어',ref:'금지 사전'})}));
+      (G['교정_사례']||[]).forEach(x=>{if(g.rules.length<8&&(String(x['전']).includes(q)||String(x['후']).includes(q)||String(x['구분']).includes(q)))g.rules.push({kind:'correction',title:x['전'],body:'→ '+x['후'],ref:x['구분']})});}
+    if(g.rules.length<8&&ns(COMMON_RULES).includes(nq))g.rules.push({kind:'guide',title:'2026 기재요령 공통 규칙',body:kbCut(COMMON_RULES,500),ref:'기재요령'});
+    if(typeof CB_POINTS!=='undefined')Object.keys(CB_POINTS||{}).forEach(k=>{const p=CB_POINTS[k];if(g.rules.length<8&&((p.t||'').includes(q)||(p.items||[]).some(x=>x.includes(q))))g.rules.push({kind:'cbpoint',title:p.t,body:kbCut((p.items||[]).filter(x=>x.includes(q)).join(' ').replace(/<[^>]+>/g,''),500),ref:p.ref})});
+  }
+  if(want('grades')){
+    const mg=(typeof MJ_GRADE_2026!=='undefined'&&MJ_GRADE_2026)||{}; const gs=[];
+    Object.keys(mg.grades||{}).forEach(k=>gs.push({id:k,kind:'grade',label:mg.grades[k].label,text:kbFlat(mg.grades[k])}));
+    if(mg.common)gs.push({id:'common',kind:'common',label:'공통 기준',text:kbFlat(mg.common)});
+    if(typeof MJ_EVAL_2026_2!=='undefined')gs.push({id:'eval6',kind:'eval',label:'2026 명지초 6학년 2학기 평가계획',text:kbFlat(MJ_EVAL_2026_2)});
+    if(typeof MJ_ONJAK!=='undefined')gs.push({id:'onjak',kind:'onjak',label:'6학년 학교자율시간 온작품읽기',text:kbFlat(MJ_ONJAK)});
+    gs.push({id:'clubs',kind:'clubs',label:'2026 명지초 동아리·창체 활동',text:kbFlat({c:typeof MJ_2026_CLUBS!=='undefined'?MJ_2026_CLUBS:{},n:typeof MJ_2026_CCE_NEW!=='undefined'?MJ_2026_CCE_NEW:{}})});
+    gs.forEach(x=>{if(g.grades.length<8&&ns(x.text).includes(nq))g.grades.push({id:x.id,kind:x.kind,label:x.label,body:kbCut(x.text,600)})});
+  }
+  return g}
+async function kbSearchNow(){const inp=document.getElementById('kbQ');if(!inp)return;const q=inp.value.trim();const out=document.getElementById('kbOut');if(!q){if(out)out.innerHTML='<p class="note">검색어를 넣어 주세요. 예: 토의, 분수, 축제, 학교폭력, 금지어, 다채움</p>';return}
+  const seq=++kbTid; if(out)out.innerHTML='<p class="note">찾는 중…</p>'; let obj=null,src='local';
+  if(kbPossible()){try{if(!KB.checked)await kbInit(); if(KB.on){const j=await kbFetch('/api/kb/search',{q,type:KB.type||'',limit:8},4000);obj=j.groups;src='api'}}catch(e){}}
+  if(!obj)obj=kbLocalSearch(q,KB.type||'');
+  if(seq!==kbTid)return; kbRenderResults(obj,q,src)}
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='kbQ'&&e.key==='Enter'){e.preventDefault();kbSearchNow()}});
+try{window.__WN={get S(){return S},get KB(){return KB},get APP_VER(){return APP_VER},get srchState(){return srchState},get kbStdCache(){return kbStdCache},get kbCreCache(){return kbCreCache},get kbStdCacheKey(){return kbStdCache.key},fixTerms:fixTerms,checkText:checkText,stdMeta:stdMeta,kbSearchNow:kbSearchNow,aiEffective:aiEffective,paintKbPill:paintKbPill};}catch(e){}
+
 function aiEffective(){const m=S.ai.mode||'auto';const M=window.MultiAI;
   if(m==='manual')return 'manual';if(m==='canvas')return 'canvas';
   if(m==='claudeai')return claudeSample?'claudeai':'manual';
@@ -2995,13 +3128,22 @@ function mjAdd2026Acts(){const c=S.cce;const a=c.area;const list=MJ_2026_CCE_NEW
 function renderChips(sel,act){$(sel).innerHTML=S.subjects.map((s,i)=>`<button class="chip ${i===S.cur?'on':''}" data-act="${act}" data-i="${i}">${esc(s.name)}</button>`).join('')+(act==='subjPick'?`<button class="chip" data-act="subjAdd">+ 과목</button>`:'')}
 function stdPool(){const base=S.grade==='56'?STD56:[];return [...base,...(S.customStd||[])]}
 const srchState={};
-function stdMeta(c){try{return STD56_FULL_BY_CODE[String(c||'').replace(/^\[|\]$/g,'')]||null}catch(e){return null}}
+function stdMeta(c){try{const k=String(c||'').replace(/^\[|\]$/g,'');return STD56_FULL_BY_CODE[k]||(typeof KB!=='undefined'&&KB.stdMeta&&KB.stdMeta[k])||null}catch(e){return null}}
 function stdUnitList(f,sem){const out=[];try{STD56_FULL.forEach(x=>{if(f&&x.c.slice(1,2)!==f)return;if(sem&&x.t!==sem)return;const u=x.u||'';if(u&&!out.includes(u))out.push(u)})}catch(e){}return out}
 function stdList(i){
   const s=subj();const e=s.els[i];const st=srchState[i]||(srchState[i]={f:SUBJ_CODE[s.name]||'',q:'',sem:'',unit:''});
   if(st.s!==s.name){st.f=SUBJ_CODE[s.name]||'';st.q='';st.sem='';st.unit='';st.s=s.name}
   const pool=stdPool();const q=ns(st.q);
-  const list=pool.filter(([c,t])=>{const m=stdMeta(c);
+  const key=kbStdKey(st);
+  let list=null;
+  if(S.grade==='56'&&typeof kbStdCache!=='undefined'&&kbStdCache.key===key&&Array.isArray(kbStdCache.list)){
+    const inApi=new Set(kbStdCache.list.map(x=>x[0]));
+    const extra=(S.customStd||[]).filter(([c,t])=>{if(inApi.has(c))return false;const m=stdMeta(c);
+      if(st.f&&c.slice(1,2)!==st.f)return false;if(st.sem&&(!m||m.t!==st.sem))return false;if(st.unit&&(!m||m.u!==st.unit))return false;
+      return !q||ns(c+t+(m?(m.a||'')+(m.u||'')+(m.t||''):'')).includes(q)});
+    list=kbStdCache.list.concat(extra);
+  }
+  if(!list)list=pool.filter(([c,t])=>{const m=stdMeta(c);
     if(st.f&&c.slice(1,2)!==st.f)return false;
     if(st.sem&&(!m||m.t!==st.sem))return false;
     if(st.unit&&(!m||m.u!==st.unit))return false;
@@ -3014,7 +3156,7 @@ function stdList(i){
     return `<button data-act="stdPick" data-i="${i}" data-code="${esc(c)}" class="${chosen.has('['+c+']')?'on':''}"><span class="badge">${esc(CODE_SUBJ[c.slice(1,2)]||'')}</span><span><b>${esc(c)}</b> <span class="core">${esc(t)}</span>${meta}</span></button>`}).join(''):`<p class="note" style="padding:10px">${emptyMsg}</p>`;
   return {list,html};
 }
-function renderStdList(i){const r=stdList(i);const box=document.getElementById('srl-'+i);if(box)box.innerHTML=r.html;const c=document.getElementById('src-'+i);if(c)c.textContent=r.list.length+'개'}
+function renderStdList(i){const r=stdList(i);const box=document.getElementById('srl-'+i);if(box)box.innerHTML=r.html;const st=srchState[i];const api=!!(st&&typeof kbStdCache!=='undefined'&&kbStdCache.key===kbStdKey(st));const c=document.getElementById('src-'+i);if(c)c.textContent=r.list.length+'개'+(api?' · D1':'');try{kbStdQueue(i)}catch(e){}}
 function lvState(e,l){const ids=parseNums(e.levels[l]);return {ids,count:ids.length||(+(e.counts||{})[l]||0)}}
 function renderSubj(){
   $('#nStu').value=S.nStu;if(document.activeElement!==$('#absentIn'))$('#absentIn').value=(S.absent||[]).join(', ');renderChips('#subjChips','subjPick');{const rb=$('#rosterBox');if(rb)rb.innerHTML=rosterHTML()}
@@ -4536,6 +4678,11 @@ document.addEventListener('click',async e=>{
   case 'stdSem':{const i=+b.dataset.i;(srchState[i]=srchState[i]||{f:'',q:'',sem:'',unit:''}).sem=b.dataset.v||'';srchState[i].unit='';renderSubj();break;}
   case 'stdInfo':{const code=b.dataset.code;const body=document.getElementById('stdBody');if(body&&code){body.innerHTML=stdInfoHTML(code);document.getElementById('mStd').classList.add('on')}break;}
   case 'stdClose':{const m=document.getElementById('mStd');if(m)m.classList.remove('on');break;}
+  case 'kbOpen':kbOpenModal();break;
+  case 'kbClose':{const m=document.getElementById('mKb');if(m)m.classList.remove('on');break}
+  case 'kbGo':kbSearchNow();break;
+  case 'kbType':{KB.type=b.dataset.v||'';$$('#kbTypes .chip').forEach(x=>x.classList.toggle('on',(x.dataset.v||'')===KB.type));if($('#kbQ')&&$('#kbQ').value.trim())kbSearchNow();break}
+  case 'kbStd':{const code=b.dataset.code;const body=document.getElementById('stdBody');if(body&&code){body.innerHTML=stdInfoHTML(code);document.getElementById('mStd').classList.add('on')}break}
   case 'stdPick':{const e=s.els[i];const c=b.dataset.code;const item=stdPool().find(x=>x[0]===c);if(!e||!item)break;const line=`[${item[0]}] ${item[1]}`;const cur=(e.std||'').split('\n').map(x=>x.trim()).filter(Boolean);
     const has=cur.findIndex(x=>x.startsWith('['+c+']'));if(has>=0)cur.splice(has,1);else cur.push(line);e.std=cur.join('\n');save();
     const ta=document.querySelector(`textarea[data-el="${i}"][data-k="std"]`);if(ta)ta.value=e.std;if(!e.area){const ar=document.querySelector(`input[data-el="${i}"][data-k="area"]`);}renderStdList(i);break}
@@ -4860,7 +5007,7 @@ document.addEventListener('keydown',ev=>{const tag=(document.activeElement||{}).
   if(S.tab==='beh'&&!$('#behMulti').checked){S.behSel=Math.min(S.nStu,Math.max(1,S.behSel+d));save();renderBeh();ev.preventDefault()}
   else if(S.tab==='stu'){ovSel=Math.min(S.nStu,Math.max(1,ovSel+d));renderStu();ev.preventDefault()}
   else if(S.tab==='log'){logSel=Math.min(S.nStu,Math.max(1,logSel+d));renderLog();ev.preventDefault()}});
-showLanding(!S.started);setTab(S.tab);renderAIState();try{renderCv()}catch(e){}try{paintChrome()}catch(e){}
+showLanding(!S.started);setTab(S.tab);renderAIState();try{renderCv()}catch(e){}try{paintChrome()}catch(e){}try{kbInit()}catch(e){}
 setTimeout(()=>{ensureXLSX().then(ok=>{if(!ok)toast('엑셀 도구를 못 불러왔어요. 인터넷 연결을 확인해 주세요 (CSV는 처리돼요)',8000)})},1500);
 ensureClaude(10000);
 
