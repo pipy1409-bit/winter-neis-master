@@ -2560,6 +2560,21 @@ function subjTarget(name){const nm=normSubjName(name);const gr=(typeof S!=='unde
   try{if(gr!=='3'){const sl=schoolSubjLen(name);if(sl)return sl}}catch(e){}
   return SUBJ_LEN[nm]||null}
 function applySubjTarget(s,force){if(!s)return;if(!s.tlen||(!+s.tlen.min&&!+s.tlen.max)||force){const tg=subjTarget(s.name);if(tg&&(typeof S==='undefined'||!S||!S.grade||['3','56'].includes(S.grade)))s.tlen={min:tg[0],max:tg[1]}}}
+/* 과목별 목표 문장 수 — 6학년 SUBJ_LEN[2](문장 수), 3학년 SUBJ_SENT_3(학기당 N문장 → 1·2학기 합 N×2, 학기당 표기가 없으면 N) */
+function subjSnTarget(name){const nm=normSubjName(name);const gr=(typeof S!=='undefined'&&S&&S.grade)||'56';
+  if(gr==='3'){const tx=String(SUBJ_SENT_3[nm]||'');const m=tx.match(/(\d+)/);if(!m)return 0;return Math.max(1,Math.min(4,(/학기당/.test(tx)?+m[1]*2:+m[1])||0))}
+  if(gr!=='56')return 0;
+  const tg=SUBJ_LEN[nm];return tg&&tg[2]?Math.max(1,Math.min(4,+tg[2])):0}
+/* 평가요소당 문장 수 기본값 — 평가요소가 2개 이상이면 총합이 목표 문장 수를 넘지 않게 floor(목표÷요소 수), 최소 1문장 */
+function autoSubjSn(s){if(!s)return 0;const T=subjSnTarget(s.name);if(!T)return 0;const n=Math.max(1,(s.els||[]).length);return Math.max(1,Math.min(4,Math.floor(T/n)))}
+/* 과목을 고르거나 전환할 때(renderSubj) 자동으로 채움. 사용자가 직접 다른 숫자를 고른 과목(s.snManual)은 그대로 둠.
+   이전 판에서 저장해 둔 s.sn(자동 표시 없음)은 사용자가 고른 값으로 보고 유지함. */
+function applySubjSn(s){if(!s)return false;
+  if(s.snManual===undefined&&+s.sn>0){s.snManual=true;return false}
+  if(s.snManual)return false;
+  const tg=autoSubjSn(s);if(!tg)return false;
+  if(s.snManual===false&&+s.sn===tg)return false;
+  s.sn=tg;s.snManual=false;return true}
 const CODE_SUBJ=Object.fromEntries(Object.entries(SUBJ_CODE).map(([a,b])=>[b,a]));
 /* 학년군별 문체 예시 — 사용자가 문체 예시를 직접 고치지 않았을 때(기본값)는 학년군 예시를 쓴다.
    1~2학년에게 6학년 예시(작품 속 인물의 선택을 견주어… 근거·출처)를 보여 주면 어려운 말투를 따라 쓴다. */
@@ -3280,7 +3295,7 @@ function dropZone(zone,input,fn){
 /* ---------- AI ---------- */
 /* Gemini Canvas(gemini.google.com 공유 앱) 안에서는 API 키 없이(apiKey="") Gemini를 호출할 수 있음.
    Canvas에서 다른 모델 이름을 써야 하면 아래 CANVAS_MODEL 한 줄만 바꾸면 됨. */
-const APP_VER='2026.12.25-2';
+const APP_VER='2026.12.25-3';
 const CANVAS_MODEL=window.__CANVAS_MODEL||'gemini-3-flash-preview';
 /* 캔버스의 키 없는 호출은 그때그때 캔버스가 허용한 모델 하나만 돼요. 안 되면 아래 순서로 낮은 모델까지 차례로 시도해요. */
 const CANVAS_FALLBACK=[CANVAS_MODEL,'gemini-3-flash-preview','gemini-2.5-flash-preview-09-2025','gemini-2.5-flash-preview-05-20','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite-preview','gemini-3.5-flash','gemini-2.0-flash'].filter((x,i,a)=>x&&a.indexOf(x)===i);
@@ -4271,7 +4286,7 @@ function renderStdList(i){const r=stdList(i);const box=document.getElementById('
 function lvState(e,l){const ids=parseNums(e.levels[l]);return {ids,count:ids.length||(+(e.counts||{})[l]||0)}}
 function renderSubj(){
   $('#nStu').value=S.nStu;if(document.activeElement!==$('#absentIn'))$('#absentIn').value=(S.absent||[]).join(', ');renderChips('#subjChips','subjPick');{const rb=$('#rosterBox');if(rb)rb.innerHTML=rosterHTML()}
-  const s=subj();applySubjTarget(s);let dupWarn=[];
+  const s=subj();applySubjTarget(s);applySubjSn(s);let dupWarn=[];
   const miss=s.els.map((e,ei)=>{const seen={};s.lv.forEach(l=>parseNums(e.levels[l]).forEach(n=>{if(seen[n])dupWarn.push(`요소${ei+1} ${n}번`);seen[n]=l}));return nums(S.nStu).filter(n=>!seen[n]&&!isOut(n))});
   const subjOpts=[['','전체보기'],...Object.entries(SUBJ_CODE).filter(([n])=>subjInBand(n)).map(([n,c])=>[c,n])];
   try{(s.els||[]).forEach((_,i)=>{try{kbStdQueue(i)}catch(e){}})}catch(e){}
@@ -4285,7 +4300,7 @@ function renderSubj(){
     <label class="f">성취수준<select data-lvpreset style="width:100%">${LV_PRESETS.map((v,i)=>`<option value="${i}" ${v.join()===s.lv.join()?'selected':''}>${v.length}단계: ${v.join(' ')}${i===0?' (기본)':''}</option>`).join('')}${LV_PRESETS.some(v=>v.join()===s.lv.join())?'':`<option selected value="">${s.lv.length}단계: ${esc(s.lv.join(' '))} (직접)</option>`}</select></label>
     <label class="f" ${s.mode==='total'?'style="opacity:.4" title="학생당 총량 방식에서는 아래 출력 방식의 문장 수를 써요"':''}>평가요소당 문장 수${s.mode==='total'?' (안 씀)':''}<select data-sn="all" style="width:100%">${[1,2,3,4].map(v=>`<option value="${v}" ${(+s.sn||1)===v?'selected':''}>${v}문장</option>`).join('')}</select></label></div>
     <div class="row" style="margin-top:8px"><input type="text" id="lvPaste" placeholder="수준 붙여넣기 (높은 것부터) 예: ◎ ○ △ / 매우잘함, 잘함, 보통, 노력요함 / 엑셀에서 복사한 칸" style="flex:1 1 20em"><button class="btn sm" data-act="lvPasteApply">수준 바꾸기</button></div>
-    <p class="note" style="margin:6px 0 0">쉼표·띄어쓰기·탭·줄바꿈으로 나눠요(2~6단계). 단계가 줄면 없어지는 수준의 학생은 가까운 수준으로 옮겨져요. 문장 수는 평가요소마다 따로 바꿀 수도 있어요.</p>
+    <p class="note" style="margin:6px 0 0">쉼표·띄어쓰기·탭·줄바꿈으로 나눠요(2~6단계). 단계가 줄면 없어지는 수준의 학생은 가까운 수준으로 옮겨져요. 문장 수는 과목별 목표 문장 수(예: 미술 3·국어 4)로 자동으로 채워지고, 평가요소마다 따로 바꿀 수도 있어요.</p>
     <div class="box2" style="margin-top:10px;background:var(--bg)"><h4>📝 출력 방식</h4>
       <div class="row" style="gap:14px;flex-wrap:wrap">
         <label class="row" style="gap:6px"><input type="radio" name="omode" data-omode="per" ${s.mode!=='total'?'checked':''}> 평가요소마다 문장 (평가요소 수만큼 늘어남)</label>
@@ -4396,7 +4411,7 @@ async function avoidSimilar(key,text,othersMap,redo){
 }
 const gateToast=n=>{if(n)toast(`기재요령 위반 ${n}건을 자동으로 고쳐 썼어요`)};
 function elKeys(s,e){const out=[];s.lv.forEach(l=>{const v=lvState(e,l);if(v.ids.length)v.ids.filter(n=>!isOut(n)).forEach(n=>out.push([String(n),l]));else for(let k=1;k<=v.count;k++)out.push([`${l}-${k}`,l])});return out}
-function snOf(s,e){return Math.max(1,Math.min(4,+(e&&e.sn)||+s.sn||1))}
+function snOf(s,e){return Math.max(1,Math.min(4,+(e&&e.sn)||+s.sn||autoSubjSn(s)||1))}
 function asTxt(v){return v==null?'':Array.isArray(v)?v.map(String).join(' '):String(v)}
 function lvGuide(nL){
   const top="가장 높은 수준: 같은 활동을 '정확하게 설명함', '능숙하게 활용함', '구체적으로 분석함', '완성도 높게 만듦', '근거를 들어 설명함'처럼 결과의 질이 드러나게 씀(과장 표현은 쓰지 않음).";
@@ -6466,7 +6481,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.tlenmin!=null||t.dataset.tlenmax!=null){s.tlen=s.tlen||{};s.tlen[t.dataset.tlenmin!=null?'min':'max']=+t.value||0;save();const le=$('#lenEst');if(le)le.innerHTML=lenEstText(s);return}
   if(t.dataset.lvpreset!=null){if(t.value==='')return;applyLevels(s,LV_PRESETS[+t.value]);return}
   if(t.dataset.elcount!=null){elCount(s,t);return}
-  if(t.dataset.sn!=null){if(t.dataset.sn==='all')s.sn=+t.value||1;else{const el=s.els[+t.dataset.sn];if(t.value)el.sn=+t.value;else delete el.sn}save();renderSubj();toast('문장 수를 바꿨어요. 다시 생성하면 반영돼요');return}
+  if(t.dataset.sn!=null){if(t.dataset.sn==='all'){s.sn=+t.value||1;s.snManual=s.sn!==autoSubjSn(s)}else{const el=s.els[+t.dataset.sn];if(t.value)el.sn=+t.value;else delete el.sn}save();renderSubj();toast('문장 수를 바꿨어요. 다시 생성하면 반영돼요');return}
   if(t.dataset.lvname!=null){const i=+t.dataset.lvname,old=s.lv[i],nv=t.value.trim();if(!nv||nv===old)return;if(s.lv.includes(nv)){t.style.borderColor='var(--red)';return}t.style.borderColor='';s.lv[i]=nv;s.els.forEach(el=>{el.levels[nv]=el.levels[old]||'';delete el.levels[old];el.counts=el.counts||{};el.counts[nv]=el.counts[old]||0;delete el.counts[old]});save();clearTimeout(window.__lvT);window.__lvT=setTimeout(()=>{if(S.tab==='subj'&&document.activeElement!==t)renderSubj()},800);return}
   if(t.id==='traitFind'){filterTraits(t.value);return}
   if(t.id==='absentIn'){S.absent=parseNums(t.value);save();try{rosterQuickSave()}catch(e){}return}
@@ -6613,16 +6628,18 @@ function behNegSentences(text){const re=/((?:필요가|필요) ?있음|필요함
 function behShapeCheck(text,add){
   const t=String(text||'');if(!t.trim())return;
   const g=gradeNow();const n=sentenceRanges(t).length;
+  /* 글자 수는 프롬프트·목표 막대·분량 맞추기와 같은 기준인 공백 포함으로 셈(2026.12.25-3).
+     목표 범위는 S.behLen(기본 6학년 240~280자, 3학년 260~340자, 학교 규칙이 있으면 그 기준). */
+  const L=[...t.trim()].length;const bl=(typeof S!=='undefined'&&S&&S.behLen)?S.behLen:null;
+  const lo=(bl&&+bl.min)||(g==='3'?260:240),hi=(bl&&+bl.max)||(g==='3'?340:280);
   if(g==='3'){
-    if(n<4||n>6)add(0,0,'fmt',`행발은 5문장 안팎이에요 — 지금 ${n}문장 (3학년 260~340자)`);
-    const L=[...t.replace(/\s/g,'')].length;
-    if(L<230||L>360)add(0,0,'fmt',`${L}자 — 3학년 행발은 260~340자(5문장)로 맞춰요`);
+    if(n<4||n>6)add(0,0,'fmt',`행발은 5문장 안팎이에요 — 지금 ${n}문장 (3학년 ${lo}~${hi}자)`);
+    if(L<lo||L>hi)add(0,0,'fmt',`${L}자(공백 포함) — 3학년 행발은 ${lo}~${hi}자(5문장)로 맞춰요`);
     if(/기대됨/.test(t))add(0,0,'fmt','"~이 기대됨"은 반 10% 이하로만 써요 — 관찰형("~하는 모습을 보임")으로');
     if(/[가-힣]다면(?=[\s,.])/.test(t))add(0,0,'fmt','"~한다면" 조건형 금지 — 부정적 특성은 누가기록으로');
   } else {
-    if(n<4||n>6)add(0,0,'fmt',`행발은 5문장 안팎이에요 — 지금 ${n}문장 (240~280자)`);
-    const L=[...t.replace(/\s/g,'')].length;
-    if(L<220||L>300)add(0,0,'fmt',`${L}자 — 명지초 6학년 행발은 240~280자(5문장)로 맞춰요`);
+    if(n<4||n>6)add(0,0,'fmt',`행발은 5문장 안팎이에요 — 지금 ${n}문장 (${lo}~${hi}자)`);
+    if(L<lo||L>hi)add(0,0,'fmt',`${L}자(공백 포함) — 명지초 6학년 행발은 ${lo}~${hi}자(5문장)로 맞춰요`);
     if(/기대됨/.test(t))add(0,0,'fmt','"~이 기대됨"은 반 10% 이하로만 써요');
   }
 }
