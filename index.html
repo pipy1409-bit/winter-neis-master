@@ -1297,6 +1297,12 @@ main{padding-block:24px 96px}
 @media(prefers-reduced-motion:reduce){
   .flow li[data-t]{transition:none}
 }
+/* 2026.12.25 폰 폭 머리줄 도구: 가로 스크롤로 화면 밖에 밀려나던 🌙 다크·⋯ 도구까지 두 줄로 줄바꿈해 모두 한눈에 보이게 */
+@media(max-width:640px){
+  .hdact{flex-wrap:wrap;overflow-x:visible;gap:6px 8px;padding-bottom:0}
+  .hdact>*{flex:0 0 auto}
+  .hdact #saveState{min-height:0;align-self:center}
+}
 </style>
 </head>
 <body>
@@ -1616,7 +1622,7 @@ main{padding-block:24px 96px}
     </div>
     <div class="row privacy" style="margin:10px 0 4px"><span>🔒 점검은 이 브라우저 안에서</span><span>🚫 이름·학교는 서버로 안 감</span><span>📋 수정본은 바로 붙여넣기</span></div>
     <div class="grid2">
-      <div><div class="drop" id="bkDrop"><b>생기부 엑셀·CSV 올리기</b> (여러 파일 한 번에 · 원본 그대로)<div class="note">번호·이름·과목별 특기사항이 들어 있는 일람표, 종합일람표 모두 돼요</div></div><input type="file" id="bkFile" accept=".xls,.xlsx,.csv" multiple class="hide"></div>
+      <div><div class="drop" id="bkDrop"><b>생기부 엑셀·CSV 올리기</b> (여러 파일 한 번에 · 원본 그대로)<div class="note">번호·이름·과목별 특기사항이 들어 있는 일람표, 종합일람표 모두 돼요</div></div><input type="file" id="bkXlsFile" accept=".xls,.xlsx,.csv" multiple class="hide"></div>
       <label class="f">또는 붙여넣기 (한 줄에 한 학생 · "번호[탭]내용"도 가능)<textarea id="bkPaste" rows="4" placeholder="3	체육 활동에 즐겁게 참여하여 …"></textarea></label>
     </div>
     <div class="row" style="margin-top:10px;align-items:flex-end;flex-wrap:wrap;gap:8px">
@@ -3267,7 +3273,7 @@ function dropZone(zone,input,fn){
 /* ---------- AI ---------- */
 /* Gemini Canvas(gemini.google.com 공유 앱) 안에서는 API 키 없이(apiKey="") Gemini를 호출할 수 있음.
    Canvas에서 다른 모델 이름을 써야 하면 아래 CANVAS_MODEL 한 줄만 바꾸면 됨. */
-const APP_VER='2026.12.22-1';
+const APP_VER='2026.12.25-1';
 const CANVAS_MODEL=window.__CANVAS_MODEL||'gemini-3-flash-preview';
 /* 캔버스의 키 없는 호출은 그때그때 캔버스가 허용한 모델 하나만 돼요. 안 되면 아래 순서로 낮은 모델까지 차례로 시도해요. */
 const CANVAS_FALLBACK=[CANVAS_MODEL,'gemini-3-flash-preview','gemini-2.5-flash-preview-09-2025','gemini-2.5-flash-preview-05-20','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite-preview','gemini-3.5-flash','gemini-2.0-flash'].filter((x,i,a)=>x&&a.indexOf(x)===i);
@@ -6549,7 +6555,7 @@ $('#bkFile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.
   }catch(err){toast('불러오기 실패: '+err.message)}});
 dropZone($('#maskDrop'),$('#maskFile'),doMask);
 dropZone($('#evDrop'),$('#evFile'),doEval);
-dropZone($('#bkDrop'),$('#bkFile'),async fs=>{
+dropZone($('#bkDrop'),$('#bkXlsFile'),async fs=>{
   try{
     const items=[];let files=0;const counts={school:0,grade:0,name:0};const changes=[];const rowRes=[];
     for(const f of fs){
