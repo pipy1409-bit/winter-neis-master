@@ -2064,6 +2064,7 @@ const RULES=[
  {id:'slong',sev:3,label:'긴 문장·쉼표 이어 붙임',ref:'스타일 가이드'},
  {id:'spell',sev:2,label:'맞춤법',ref:'스타일 가이드'},
  {id:'term',sev:2,label:'용어 — 친구로 통일',ref:'학년 지침'},
+ {id:'chingu',sev:3,label:"'친구' 2회 이상 반복",ref:'6학년 기재 규칙'},
  {id:'wish',sev:2,label:'교사 입장 표현',ref:'스타일 가이드'},
  {id:'expect',sev:3,label:"앞날 문장 2개 이상",ref:'스타일 가이드'},
  {id:'swap',sev:2,label:'치환 오류·오탈자',ref:'스타일 가이드'},
@@ -2079,7 +2080,8 @@ const RULES=[
  {id:'attend',sev:1,label:'출결 특기사항·일수 불일치(기타결석)',ref:'2026 기재요령 p.58·점검표 【서식1】'},
  {id:'attendref',sev:3,label:'미인정 결석 — 학교 기준 확인(참고)',ref:'2026 기재요령 p.58'}
 ];
-const EN_OK=['CEO','PD','UCC','IT','POP','CF','TV','PAPS','SNS','PPT','AI'];
+/* 3D·단위(kg·cm·m·mm·km·g·L·ml) 허용 — 6학년 §1·3학년 §4 (2026.12.25-4) */
+const EN_OK=['CEO','PD','UCC','IT','POP','CF','TV','PAPS','SNS','PPT','AI','3D','KG','CM','M','MM','KM','G','L','ML'];
 const AITONE=/(을 통해|를 통해|이를 바탕으로|뿐만 아니라|나아가|아울러|다양한|깊이 있게|능동적으로|역량을 (?:함양|기름|길러|키움|발휘)|고찰|파급 효과|상관관계|개진|도출|함양|이바지|동료|일목요연|다각도|다각적|광범위한|체계적으로|효과적으로|설득력 있|솔선수범|신뢰를 얻음|인정받음|의미 있는|진정성|남다른|인상적|모습을 보임|모습이 돋보임|정교하게|명확히 이해|명확하게 설명|가치를 정립|지식 ?공유 활동|미래 ?가치|핵심임을|조화롭고 아름답게)/g;
 const FABW=/(보고서|로드맵|플랫폼|게시판|멀티미디어|시뮬레이션|홍보 자료|교육 자료|포스터|리플릿|카드 ?뉴스|칭찬 카드|회의록|안내판|소프트웨어|[가-힣]{2,} 담당|학급 대표|학년 대표|전교 대표|발표 시간)/g;
 const BANS=[
@@ -2094,7 +2096,7 @@ const BANS=[
  [/[가-힣]+(대학교|대학원)/g,'구체적 대학명 기재 불가 (p.19)'],
  [/(학원|과외|사교육|방과\s?후\s?학교|방과후)/g,'사교육·방과후학교 기재 불가 (p.18, p.100)'],
  [/(K-?MOOC|MOOC|KOCW)/g,'MOOC 관련 기재 불가 (p.100)'],
- [/(네이버|구글|유튜브|카카오톡|카카오|인스타그램|틱톡|패들렛|캔바|미리캔버스|띵커벨|클래스팅|하이클래스|챗GPT|챗지피티|ChatGPT|Google|YouTube|Naver|Padlet|Canva|레고|알지오매스|엔트리|스크래치|티처메이드|아이스크림)/g,'상호명·기업명 기재 불가 — 웹 지도, 동영상 자료처럼 일반 용어로 (학교 계획 7항 / 6학년 기재 규칙)'],
+ [/(네이버|구글|유튜브|카카오톡|카카오|인스타그램|틱톡|패들렛|캔바|미리캔버스|띵커벨|클래스팅|하이클래스|챗GPT|챗지피티|ChatGPT|Google|YouTube|Naver|Padlet|Canva|레고|알지오매스|엔트리|스크래치|티처메이드|아이스크림|넷플릭스|디즈니\s?플러스|디즈니\+|티빙|웨이브|왓챠|쿠팡\s?플레이)/g,'상호명·기업명 기재 불가 — 웹 지도, 동영상 자료처럼 일반 용어로 (학교 계획 7항 / 6학년 기재 규칙)'],
  [/(인증제|[가-힣]+\s?인증(?:을|에|에서)?\s?(?:통과|획득|받))/g,'학급 단위 인증제 등 인증 실적 기재 불가 (학교 계획 7항)'],
  [/(영재교육원|영재학급|발명교육센터)\s?[가-힣]*에서/g,'영재·발명 이수는 교과에만, 기관 명칭 없이 (p.100)'],
  [/(입원|수술|백혈병|소아암|아토피|천식|우울증|ADHD|틱장애|소아당뇨|자폐|지적장애|발달장애|심장질환|간질|항암)/g,'병명·건강 사유·가정사 기재 불가 — "질병으로 인한 입원 및 치료"처럼 일반 표현 (p.18)']
@@ -2107,7 +2109,10 @@ const TITLES=[
  [/(뽀로로|티니핑|캐치\s?티니핑|신비아파트|옥토넛|페파\s?피그|슈퍼윙스|꼬마버스\s?(?:타요)|헬로\s?카봇|콩순이|시크릿\s?쥬쥬|다이노코어|라바)/g,'애니메이션'],
  [/(겨울왕국|미니언즈|슈렉|토이\s?스토리|주토피아|인사이드\s?아웃|알라딘|백설공주|신데렐라|피터\s?팬|스폰지밥|라푼젤|엔칸토|엘사)/g,'영화·애니메이션 제목'],
  [/(해리\s?포터|나루토|원피스|짱구|도라에몽|명탐정\s?코난|포켓몬|피카츄|디지몬)/g,'작품·캐릭터 이름'],
- [/(마인크래프트|로블록스|어몽어스|쿠키런|브롤스타즈|포트나이트)/g,'게임 이름']
+ [/(마인크래프트|로블록스|어몽어스|쿠키런|브롤스타즈|포트나이트)/g,'게임 이름'],
+ /* 3학년 §4 작품·상표 예시 (2026.12.25-4) */
+ [/(미첼\s?가족과\s?기계\s?전쟁|미첼\s?가족)/g,'영화 제목'],
+ [/(마법천자문\s?연구부|마법천자문)/g,'작품·동아리 이름']
 ];
 /* 같은 말 반복 점검에서 빼 둘 낱말 — 여러 문장에 두 번 나와도 자연스러운 말 */
 const DUP_STOP=new Set(['친구','친구들','활동','수업','학습','모둠','자신','내용','방법','과정','결과','자료','작품','생각','마음','모습','학교','학급','주제','문제','표현','그림','연습','준비','계획','이야기','느낌','가족','우리','서로','함께','앞으로','시간','정도','부분','경우','때문','다음','처음','마지막','여러','가지','정리','설명','발표','확인','관찰','조사','비교','감상','수','것','일','말','날','곳','때','몸','손','눈','발','색','선','힘','맛','꿈','끝','중','안','밖','위','옆','줄','차','물','불','돌','빛','점',
@@ -2135,6 +2140,8 @@ const PRAISE=[
  [/(감동적)/g,'감동적',3],
  [/(뛰어나|뛰어난|뛰어남)/g,'뛰어나다',2],
  [/(논리적)/g,'논리적',2],
+ [/(분석적)/g,'분석적',2],
+ [/(비판적)/g,'비판적',2],
  /* 문수네집 자동 생성기에서 새어 나온 과한 칭찬·추상 표현 (2026.12.17 학년 지침) */
  [/(최상위|최상급|최상의|최상임)/g,'최상',2],
  [/(우수하|우수한|우수함)/g,'우수하다',2],
@@ -2367,7 +2374,7 @@ function checkText(text,opt={}){
   let m;
   for(const [re,msg] of BANS){re.lastIndex=0;while(m=re.exec(text))add(m.index,m.index+m[0].length,'ban',`"${m[0]}" — ${msg}`)}
   for(const [reT,what] of TITLES){reT.lastIndex=0;while(m=reT.exec(text))add(m.index,m.index+m[0].length,'title',`"${m[0]}" — 상업 작품·캐릭터·프로그램 이름은 쓰지 않음. '${what}'처럼 일반명사로 씀 (p.18~19)`)}
-  const reE=/[A-Za-z][A-Za-z\-]*/g;while(m=reE.exec(text)){if(!EN_OK.includes(m[0].toUpperCase()))add(m.index,m.index+m[0].length,'eng',`영문 "${m[0]}" — 한글로 쓰거나 부득이한 경우인지 확인`)}
+  const reE=/(?<![0-9A-Za-z])[0-9]*[A-Za-z][A-Za-z\-]*/g;while(m=reE.exec(text)){const tok=m[0],base=tok.replace(/^\d+/,'').toUpperCase();if(EN_OK.includes(base)||EN_OK.includes(tok.toUpperCase()))continue;add(m.index,m.index+tok.length,'eng',`영문 "${tok}" — 한글로 쓰거나 부득이한 경우인지 확인`)}
   const reB=/(^|\n)\s*(\d{1,2}[.)]|[①-⑳]|[-•·▶◆■□○●※▪]\s?)/g;while(m=reB.exec(text)){const s=m.index+m[1].length;add(s,s+m[0].length-m[1].length,'bullet','문단 구분 기호·번호는 쓰지 않음')}
   const reM=/[~!?♡♥★☆…#@&*^%$=|\\<>{}\[\]“”"'`]/g;while(m=reM.exec(text))add(m.index,m.index+1,'mark',m[0]==='~'?'물결(~) 대신 하이픈(-) 사용':`특수문자 "${m[0]}"`);
   const reW=/ {2,}/g;while(m=reW.exec(text))add(m.index,m.index+m[0].length,'ws','공백 두 칸 이상');
@@ -2376,7 +2383,7 @@ function checkText(text,opt={}){
     if(ctx&&PRAISE_ACT.test(text.slice(pe,pe+20)))continue;   // '논리적으로 설명함'처럼 동작을 꾸미면 통과
     add(m.index,pe,'praise',`"${w}" — 근거 없이 미화하는 추상 표현이에요. 구체적인 수업 활동·관찰 근거로 바꿔 보세요`,sv)}}
   // 낮추는 말·모호한 평가 (기재 규칙: 무난하게·일부분 지양)
-  {const reWk=/(무난하|무난히|일부분|느리지만\s*(?:천천히|조금씩))/g;let q;while(q=reWk.exec(text))add(q.index,q.index+q[0].length,'weak',`"${q[0]}" — 낮추는 말이에요. 해낸 범위나 한 일로 씀 (예: "나눗셈을 수행함.")`)}
+  {const reWk=/(무난하|무난히|일부분|느리지만\s*(?:천천히|조금씩)|다소\s?어려(?:움|워))/g;let q;while(q=reWk.exec(text))add(q.index,q.index+q[0].length,'weak',`"${q[0]}" — 낮추는 말이에요. 해낸 범위나 한 일로 씀 (예: "나눗셈을 수행함.")`)}
   // 교과 칸에 쓰지 않는 부정적 평가 (2026-12-17 66건: '대충 빨리하는 모습')
   {const reBt=/(대충|건성으로|아무렇게나|얼렁뚱땡|빨리 끝내)/g;let q;while(q=reBt.exec(text))add(q.index,q.index+q[0].length,'neg',`"${q[0]}" — 교과 칸에 부정적 평가는 쓰지 않아요. 해낸 일과 범위로 씀 (예: "그림의 일부를 완성함.")`)}
   // 부정·기대형 어미 — 행발은 관찰형으로, 부정 내용은 누가기록으로
@@ -2425,11 +2432,13 @@ function checkText(text,opt={}){
      if(it.some(w=>!w||/(하고|하여|하며|해서|해|서|며|고|나|지|면|다|임|음|함|는|은|던)$/.test(w)))continue;
      add(q.index,q.index+q[0].length,'list',`"${q[0]}" — 나열은 쉼표 대신 가운뎃점으로 ("${it.join('·')}")`)}}
   {STIFF_RE.lastIndex=0;let q;while(q=STIFF_RE.exec(text))add(q.index,q.index+q[0].length,'term',`"${q[0]}" — 자연스러운 '친구'로 써 주세요 (친구사랑 행사·교육명은 그대로)`)}
+  // '친구'는 한 학생 글 전체에서 최대 1회 (2026.12.25-2 지침) — '친구사랑' 행사명은 빼고 셈
+  {const reCh=/친구(?!사랑)/g;let q;const hits=[];while(q=reCh.exec(text))hits.push(q.index);if(hits.length>=2)add(hits[1],hits[1]+2,'chingu',`친구 ${hits.length}회 반복 — 2번째부터는 생략하거나 모둠원·짝·서로로 바꿔 보세요`,3)}
   josaCheck(text,add);grmCheck(text,add);swapCheck(text,add);commaEndCheck(text,add);try{dupSayCheck(text,add)}catch(e){}
   {const reW=/([가-힣]*(?:길|기를) 바람|[가-힣]*(?:었|았|왔|였|했)으면 (?:함|좋겠음))/g;let q;while(q=reW.exec(text))add(q.index,q.index+q[0].length,'wish',`"${q[0]}" — 교사 입장 표현은 쓰지 않기`)}
   // 교과 칸의 교사 바람·당부·부족함 지적 (2026-12-17 66건: 도덕 6·10·13·24번 문장 삭제)
   {const reT=/(바람직하(?:리라|리라고|리라는|리라 봄)|바람직할 것임|발전적일 것임|성장할 것으로 기대|(?:하기를|하도록|하길) (?:바람|바라|기대)|지도를 바람|가정에서[^.]{0,24}(?:지도|관심|협조)|(?:할|될) 수 있는 학생이므로)/g;let q;while(q=reT.exec(text))add(q.index,q.index+q[0].length,'teacher',`"${q[0]}" — 교과 칸에는 교사의 바람·당부·부족함 지적을 쓰지 않아요. 실제로 해낸 일과 드러난 모습만 쓰고 이 내용은 누가기록으로 옮김`)}
-  {let pos=0;text.split(/(?<=[.])\s+/).forEach(sen=>{const st=text.indexOf(sen,pos);pos=st+sen.length;const L=sen.replace(/\s/g,'').length;const cm=(sen.match(/,/g)||[]).length;if(L>75||cm>=2)add(st,st+sen.length,'slong',L>75?`한 문장 ${L}자 — 75자 안쪽으로, 두 활동이면 두 문장으로`:`쉼표 ${cm}개로 이어 붙임 — 두 문장으로 나누기`)})}
+  {let pos=0;text.split(/(?<=[.])\s+/).forEach(sen=>{const st=text.indexOf(sen,pos);pos=st+sen.length;const L=sen.replace(/\s/g,'').length;const cm=(sen.match(/,/g)||[]).length;if(L>80||cm>=2)add(st,st+sen.length,'slong',L>80?`한 문장 ${L}자 — 80자 안쪽으로, 두 활동이면 두 문장으로`:`쉼표 ${cm}개로 이어 붙임 — 두 문장으로 나누기`)})}
   {const ex=text.match(/(기대됨|할 것임|성장할 것임|넓어질 것임)/g)||[];if(ex.length>=2){const k=text.lastIndexOf(ex[ex.length-1]);add(k,k+ex[ex.length-1].length,'expect',`앞날 문장이 ${ex.length}개 — 학생당 1문장만`)}}
   try{const band=(typeof window!=='undefined'&&window.__GRADE_BAND)||'56';const gv=(GRADE_VOCAB[band]||{}).ban;if(gv&&band!=='56'){
     gv.split(/,\s*/).filter(w=>w.length>=2).forEach(w=>{let k=text.indexOf(w);while(k>=0){add(k,k+w.length,'gradevocab',`"${w}" — ${GRADE_VOCAB[band].name} 눈높이에 어려운 말이에요. 쉬운 우리말로 바꿔 주세요`);k=text.indexOf(w,k+1)}})}}catch(e){}
@@ -2835,7 +2844,7 @@ const COMMON_RULES=`[2026학년도 학교생활기록부 기재요령(초등) �
 - 영역별 글자 수 제한은 폐지됐고 나이스 입력 가능 바이트 안에서 씀(2026 개정). 한자·다른 외국어 표기는 외국인 성명 같은 부득이한 경우만 씀.
 - 생성형 AI로 만든 자료를 서술형 항목에 그대로 입력하는 행위는 금지임(2026 개정). 교사가 관찰·확인한 사실과 맞는지 보고 고쳐 씀.`;
 const STYLE_GUIDE=`[학년 기재 스타일 — 기재요령 다음 순위 (생기부 기재 스타일 가이드)]
-- 한 문장에는 한 가지 활동과 그 모습만 씀. 한 문장은 75자를 넘기지 않음(평균 55자 안팎). 쉼표로 두 활동을 이어 붙이지 않고 두 문장으로 나눔.
+- 한 문장에는 한 가지 활동과 그 모습만 씀. 한 문장은 80자를 넘기지 않음(평균 55자 안팎). 쉼표로 두 활동을 이어 붙이지 않고 두 문장으로 나눔.
 - 주어(학생 이름, '학생은', '이 학생은')를 쓰지 않고 바로 활동이나 행동으로 시작함.
 - 무엇을 했는지 → 어떤 모습을 보였는지 순서로 관찰한 사실을 씀.
 - '~했다.', '~합니다.', '~하였음.'처럼 끝내지 않음.
@@ -2931,6 +2940,7 @@ const NO_REPEAT_RULES=`[문장 수·같은 말 반복 — 반드시 지킴]
 - 기계적 연결어·같은 말 반복 금지: 한 학생 글 안에서 '이를 바탕으로'·'이를 통해'·'또한'·'나아가' 같은 연결어를 쓰지 않고, 같은 명사·부사·표현('자신만의', '표현 주제', '작품', '활동' 등)을 두 번 이상 쓰지 않음. 한 번 쓴 말은 생략하거나 다른 낱말로 바꿈.
 - '친구'는 한 학생 글 전체에서 최대 1회: '친구의·친구가·친구와·친구들·친구에게' 등 '친구' 계열을 두 번 이상 쓰지 않음. 두 번째부터는 생략하거나 '모둠원'·'짝'·'서로'·'상대'·'주변'·'다른 사람'으로 자연스럽게 바꿈('급우'로 바꾸지 않음).
 - 학생 간 변주: 학생마다 첫머리·핵심 동사·끝맺음을 다르게 씀.
+- 끝맺음 쏠림 금지: 한 과목 안에서 같은 끝맺음('정리함', '설명함' 등)을 여러 학생에게 겹쳐 쓰지 않음.
 - 자연스러운 서술어: '작품을 나타냄' 대신 '작품을 표현함·완성함·제작함'처럼 자연스러운 서술어를 쓰고, '제시된 차시 안내에 따라'처럼 교과서 문구를 그대로 옮긴 어색한 표현 대신 학생이 실제로 한 행동을 간결하게 씀.`;
 /* ================= 3학년·6학년 최종본(2026.12.21-1) 규칙 상수 ================= */
 const G3_PROMPT=`너는 초등학교 3학년 학교생활기록부 문장을 쓰는 도우미야.
@@ -3295,7 +3305,7 @@ function dropZone(zone,input,fn){
 /* ---------- AI ---------- */
 /* Gemini Canvas(gemini.google.com 공유 앱) 안에서는 API 키 없이(apiKey="") Gemini를 호출할 수 있음.
    Canvas에서 다른 모델 이름을 써야 하면 아래 CANVAS_MODEL 한 줄만 바꾸면 됨. */
-const APP_VER='2026.12.25-3';
+const APP_VER='2026.12.25-4';
 const CANVAS_MODEL=window.__CANVAS_MODEL||'gemini-3-flash-preview';
 /* 캔버스의 키 없는 호출은 그때그때 캔버스가 허용한 모델 하나만 돼요. 안 되면 아래 순서로 낮은 모델까지 차례로 시도해요. */
 const CANVAS_FALLBACK=[CANVAS_MODEL,'gemini-3-flash-preview','gemini-2.5-flash-preview-09-2025','gemini-2.5-flash-preview-05-20','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite-preview','gemini-3.5-flash','gemini-2.0-flash'].filter((x,i,a)=>x&&a.indexOf(x)===i);
