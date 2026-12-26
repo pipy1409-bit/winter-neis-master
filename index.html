@@ -1327,6 +1327,16 @@ main{padding-block:24px 96px}
   .bkaccept input{flex-basis:100%}
 }
 </style>
+<style data-bksave="1">
+/* 2026.12.26-2 점검 목록 로컬 자동 저장 · 이탈 경고 */
+.bksave{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 2px}
+.bkautolbl{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;border:1px solid var(--line2);border-radius:999px;background:#F4F7F6;color:var(--sub);font-size:13px;font-weight:700;cursor:pointer;user-select:none}
+.bkautolbl input{width:20px;height:20px;margin:0;accent-color:var(--pri);cursor:pointer}
+.bkautolbl.off{border-style:dashed;background:var(--card)}
+:root[data-theme=dark] .bkautolbl{background:var(--soft);border-color:var(--line)}
+:root[data-theme=dark] .bkautolbl.off{background:var(--card)}
+#bkPrivInfo{font-weight:600}
+</style>
 </head>
 <body>
 <div class="landing hide" id="landing"><div class="inner">
@@ -1435,6 +1445,14 @@ main{padding-block:24px 96px}
     <div id="anomSum" class="row" style="margin-top:10px"></div>
   </div>
   <div id="maskOut"></div>
+  <div class="card" id="bkPrivCard">
+    <div class="row between" style="gap:10px;flex-wrap:wrap">
+      <div><h3 style="margin:0 0 4px">🔒 이 기기에 저장된 점검 목록 지우기</h3>
+        <p class="note" style="margin:0">공용 PC에서 쓰셨다면 여기서 <b>일괄 점검 목록·확인·메모</b> 저장본을 한 번에 지워요. 다른 작업 자료(교과·행발·창체 결과·AI 키)는 그대로예요 — 그건 위 도구 모음의 <b>다 쓰고 지우기</b>에서 골라 지우세요.</p></div>
+      <button class="btn sm warn" type="button" data-act="bkPrivWipe" id="bkPrivWipe">점검 목록 저장 지우기</button>
+    </div>
+    <p class="note" id="bkPrivInfo" style="margin:6px 0 0"></p>
+  </div>
 </section>
 
 <!-- 2. 교과 설정 -->
@@ -1644,6 +1662,7 @@ main{padding-block:24px 96px}
         <p class="lead" style="margin:0">나이스에서 내려받은 <b>기존 생기부 엑셀·CSV</b>나 여러 학생 글을 <b>한 번에</b> 올리면, 이 브라우저에서 <b>이름·학교를 먼저 지운 뒤</b> ① 반 전체 중복·같은 틀 ② 금지어·과장·약한 평가어·부정 어미 ③ 맞춤법 ④ 명지초 양식(동아리 줄바꿈·진로 마을·행발 5문장 240~280자, 3학년 260~340자)과 ⑤ 필수 칸(교과·창체 3영역·행발) 빈칸·출결 일수(기타결석 필수·미인정은 참고)·줄 밀림을 <b>한 장의 표</b>로 잡아 주고, 문제가 있는 글만 골라 <b>수정본(전→후)</b>을 뽑아 줘요. <b>다른 반 파일·여러 시트</b>를 이어 올리면 <b>학년 전체 유사문장(70%↑)·한 학생 영역 반복·문구 쏠림</b>까지 대조하고, <b>이름 칸을 뺀 점검용 엑셀(.xlsx — 색 구분·[확인] 드롭다운·메모)</b>로 내보낼 수 있어요.</p></div>
     </div>
     <div class="row privacy" style="margin:10px 0 4px"><span>🔒 점검은 이 브라우저 안에서</span><span>🚫 이름·학교는 서버로 안 감</span><span>📋 수정본은 바로 붙여넣기</span><span>📥 점검용 엑셀은 이름 칸 없음</span></div>
+    <div class="bksave"><label class="bkautolbl" for="bkAutoSave"><input type="checkbox" id="bkAutoSave" checked> 🔒 이 기기에만 자동 저장</label><span class="note" id="bkAutoNote">새로고침해도 점검 목록이 이 브라우저에만 남아요 (이름·학교 없음)</span><button class="btn sm ghost" type="button" data-act="bkListClear">목록 비우기</button></div>
     <div class="grid2">
       <div><div class="drop" id="bkDrop"><b>생기부 엑셀·CSV 올리기</b> (여러 파일 한 번에 · 원본 그대로)<div class="note">번호·이름·과목별 특기사항이 들어 있는 일람표, 종합일람표 모두 돼요</div></div><input type="file" id="bkXlsFile" accept=".xls,.xlsx,.csv" multiple class="hide"></div>
       <label class="f">또는 붙여넣기 (한 줄에 한 학생 · "번호[탭]내용"도 가능)<textarea id="bkPaste" rows="4" placeholder="3	체육 활동에 즐겁게 참여하여 …"></textarea></label>
@@ -3330,7 +3349,7 @@ function dropZone(zone,input,fn){
 /* ---------- AI ---------- */
 /* Gemini Canvas(gemini.google.com 공유 앱) 안에서는 API 키 없이(apiKey="") Gemini를 호출할 수 있음.
    Canvas에서 다른 모델 이름을 써야 하면 아래 CANVAS_MODEL 한 줄만 바꾸면 됨. */
-const APP_VER='2026.12.26-1';
+const APP_VER='2026.12.26-2';
 const CANVAS_MODEL=window.__CANVAS_MODEL||'gemini-3-flash-preview';
 /* 캔버스의 키 없는 호출은 그때그때 캔버스가 허용한 모델 하나만 돼요. 안 되면 아래 순서로 낮은 모델까지 차례로 시도해요. */
 const CANVAS_FALLBACK=[CANVAS_MODEL,'gemini-3-flash-preview','gemini-2.5-flash-preview-09-2025','gemini-2.5-flash-preview-05-20','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite-preview','gemini-3.5-flash','gemini-2.0-flash'].filter((x,i,a)=>x&&a.indexOf(x)===i);
@@ -3898,7 +3917,7 @@ async function kbSearchNow(){const inp=document.getElementById('kbQ');if(!inp)re
   if(!obj)obj=kbLocalSearch(q,KB.type||'',KB.band||'');
   if(seq!==kbTid)return; kbRenderResults(obj,q,src)}
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='kbQ'&&e.key==='Enter'){e.preventDefault();kbSearchNow()}});
-try{window.__WN={get S(){return S},get KB(){return KB},get APP_VER(){return APP_VER},get srchState(){return srchState},get kbStdCache(){return kbStdCache},get kbCreCache(){return kbCreCache},get kbStdCacheKey(){return kbStdCache.key},fixTerms:fixTerms,checkText:checkText,checkAll:checkAll,swapCheck:swapCheck,dupSayCheck:dupSayCheck,TITLES:TITLES,lvLenBands:lvLenBands,GRADE_VOCAB:GRADE_VOCAB,LV_LADDER:LV_LADDER,STIFF_TERM:STIFF_TERM,stdMeta:stdMeta,kbSearchNow:kbSearchNow,aiEffective:aiEffective,paintKbPill:paintKbPill,save:save,renderSubj:renderSubj,setTab:setTab,applyTheme:applyTheme,rosterLoad:rosterLoad,stdInfoHTML:stdInfoHTML,stdSemOpts:stdSemOpts,stdBand:stdBand,stdPoolLen:stdPoolLen,STD14_FULL:STD14_FULL,selfDedupe:selfDedupe,gradeRuleBlock:gradeRuleBlock,gradeSubjBlock:gradeSubjBlock,subjPrompt:subjPrompt,totalPrompt:totalPrompt,behPrompt:behPrompt,ccePrompt:ccePrompt,bkRowCheckAoA:bkRowCheckAoA,reqSubjects:reqSubjects,reqSubjWarnHTML:reqSubjWarnHTML,cceLenDef:cceLenDef,behLenDef:behLenDef,applyGradeDefaults:applyGradeDefaults,GOOD_EX3:GOOD_EX3,SPELL3:SPELL3,subjTarget:subjTarget,applySubjTarget:applySubjTarget,stdBand:stdBand,mjGradeKeys:mjGradeKeys,bandOf:bandOf,behShapeCheck:behShapeCheck,cceFmtCheck:cceFmtCheck,auditData:auditData,gate:gate,bkRowResHTML:bkRowResHTML,get bkItems(){return bkItems},get bkDeep(){return bkDeep},get bkState(){return bkState},get bkSeen(){return bkSeen},get bkRowRes(){return bkRowRes},bkSheetItems,readAoASheets,bkDeepScan,bkChkRows,bkSortRows,bkBuildXlsx,bkChkXlsx,bkIngest,bkSetSt,bkSetMemo,bkStateRestoreFile,bkSentenceList,bkWho,bkAreaName,bkUid};}catch(e){}
+try{window.__WN={get S(){return S},get KB(){return KB},get APP_VER(){return APP_VER},get srchState(){return srchState},get kbStdCache(){return kbStdCache},get kbCreCache(){return kbCreCache},get kbStdCacheKey(){return kbStdCache.key},fixTerms:fixTerms,checkText:checkText,checkAll:checkAll,swapCheck:swapCheck,dupSayCheck:dupSayCheck,TITLES:TITLES,lvLenBands:lvLenBands,GRADE_VOCAB:GRADE_VOCAB,LV_LADDER:LV_LADDER,STIFF_TERM:STIFF_TERM,stdMeta:stdMeta,kbSearchNow:kbSearchNow,aiEffective:aiEffective,paintKbPill:paintKbPill,save:save,renderSubj:renderSubj,setTab:setTab,applyTheme:applyTheme,rosterLoad:rosterLoad,stdInfoHTML:stdInfoHTML,stdSemOpts:stdSemOpts,stdBand:stdBand,stdPoolLen:stdPoolLen,STD14_FULL:STD14_FULL,selfDedupe:selfDedupe,gradeRuleBlock:gradeRuleBlock,gradeSubjBlock:gradeSubjBlock,subjPrompt:subjPrompt,totalPrompt:totalPrompt,behPrompt:behPrompt,ccePrompt:ccePrompt,bkRowCheckAoA:bkRowCheckAoA,reqSubjects:reqSubjects,reqSubjWarnHTML:reqSubjWarnHTML,cceLenDef:cceLenDef,behLenDef:behLenDef,applyGradeDefaults:applyGradeDefaults,GOOD_EX3:GOOD_EX3,SPELL3:SPELL3,subjTarget:subjTarget,applySubjTarget:applySubjTarget,stdBand:stdBand,mjGradeKeys:mjGradeKeys,bandOf:bandOf,behShapeCheck:behShapeCheck,cceFmtCheck:cceFmtCheck,auditData:auditData,gate:gate,bkRowResHTML:bkRowResHTML,get bkItems(){return bkItems},get bkDeep(){return bkDeep},get bkState(){return bkState},get bkSeen(){return bkSeen},get bkRowRes(){return bkRowRes},bkSheetItems,readAoASheets,bkDeepScan,bkChkRows,bkSortRows,bkBuildXlsx,bkChkXlsx,bkIngest,bkSetSt,bkSetMemo,bkStateRestoreFile,bkSentenceList,bkWho,bkAreaName,bkUid,get bkAuto(){return bkAuto},bkSaveList,bkRestoreList,bkSetAuto,bkDropSaved,bkWipeLocal,bkUnsavedWarn,bkListClearAsk,bkPrivWipeAsk,bkPaintAuto};}catch(e){}
 
 function aiEffective(){const m=S.ai.mode||'auto';const M=window.MultiAI;
   if(m==='manual')return 'manual';if(m==='canvas')return 'canvas';
@@ -4538,7 +4557,7 @@ async function saveFinal(names){const list=S.subjects.filter(s=>(!names||names.i
   await ensureXLSX();if(!window.XLSX){let k=0;for(const s of list){k++;await saveFile(`${String(k).padStart(2,'0')}_${s.name}_교과평가.csv`,aoaToXlsx(finalAoA(s)));await new Promise(r=>setTimeout(r,700))}toast(`엑셀 도구를 못 불러와서 과목마다 CSV 파일 ${list.length}개로 저장했어요 (엑셀에서 열려요)`,8000);return}
   await saveFile(`교과평가_최종결과_${new Date().toISOString().slice(0,10)}.${ext()}`,xlsxMulti(list.map(s=>[s.name,finalAoA(s)])));toast(`${list.map(s=>s.name).join(', ')} — 과목별 시트로 엑셀 한 파일에 저장했어요 (임시 저장소에도 그대로 있어요)`,6000)}
 let RUNNING=false;
-window.addEventListener('beforeunload',e=>{if(RUNNING){e.preventDefault();e.returnValue='평어를 만드는 중이에요'}});
+window.addEventListener('beforeunload',e=>{if(RUNNING){e.preventDefault();e.returnValue='평어를 만드는 중이에요';return}if(typeof bkUnsavedWarn==='function'&&bkUnsavedWarn()){e.preventDefault();e.returnValue='점검 목록이 이 기기에 저장되지 않았어요';return}});
 document.addEventListener('visibilitychange',()=>{if(RUNNING&&document.hidden)setTimeout(()=>{if(RUNNING&&!document.hidden)toast('만드는 동안에는 이 화면을 앞에 띄워 두세요. 다른 탭에 가면 느려지거나 멈출 수 있어요',7000)},300)});
 async function genAll(btn,opt={}){
   const all=S.subjects.map((s,i)=>({s,i,why:subjReady(s)}));let ok=all.filter(x=>!x.why);const skip=all.filter(x=>x.why);
@@ -5137,7 +5156,8 @@ const CLR_ITEMS=[
  ['stash','임시 저장소',()=>(S.stash||[]).length],
  ['check','점검 기록·교사 확인 표시',()=>Object.keys(S.review||{}).length+Object.keys(S.ok||{}).length],
  ['absent','결시·전출 번호',()=>(S.absent||[]).length],
- ['neis','진행 현황의 나이스 입력 표시',()=>Object.keys(S.neis||{}).length]
+ ['neis','진행 현황의 나이스 입력 표시',()=>Object.keys(S.neis||{}).length],
+ ['bk','일괄 점검 목록·확인·메모 (이 브라우저 저장)',()=>bkItems.length+Object.keys(bkState||{}).length]
 ];
 function openClear(){
   const dirty=(S.lastEdit||0)>(S.lastBackup||0)&&CLR_ITEMS.some(([id,,c])=>id!=='subjLv'&&c()>0);
@@ -5158,7 +5178,8 @@ async function doClear(){
   if(sel.has('check')){S.review={};S.ok={}}
   if(sel.has('absent'))S.absent=[];
   if(sel.has('neis'))S.neis={};
-  if(setup){const k=S.ai;const g=S.grade;const st=S.style,cs=S.customStd,ct=S.customTraits;S=Object.assign(blank(),{grade:g,ai:k,style:st,customStd:cs,customTraits:ct,started:true,tab:'subj'})}
+  if(sel.has('bk'))bkWipeLocal();
+  if(setup){const k=S.ai;const g=S.grade;const st=S.style,cs=S.customStd,ct=S.customTraits;S=Object.assign(blank(),{grade:g,ai:k,style:st,customStd:cs,customTraits:ct,started:true,tab:'subj'});bkWipeLocal()}
   if(keys){S.ai.keys=[];S.ai.key='';S.ai.keyIdx=-1}
   S.ver={};S.pending=null;S.lastBackup=Date.now();
   try{localStorage.setItem('gradeTool.v1',JSON.stringify(S))}catch(e){}
@@ -5639,9 +5660,101 @@ const bkOpt=()=>({max:0,long:+($('#bkLong')||{}).value||120});
    ③ 이름 칸을 뺀 학년 공동 점검용 엑셀(.xlsx, 색 구분·[확인] 드롭다운·메모) ④ 재업로드 중복 건너뛰기
    ⑤ 확인·메모 JSON 백업/복원 — 모든 계산·파일 생성은 이 브라우저 안에서만 */
 const BK_ST_KEY='gradeTool.bkState.v1';
+/* ===== 2026.12.26-2 점검 목록 로컬 자동 저장 · 이탈 경고 =====
+   이 기기(브라우저)에만 저장 · 이름·학교 없음 · 기본 켬 · 끄면 저장본 즉시 삭제 */
+const BK_LIST_KEY='gradeTool.bkList.v1';
+const BK_AUTO_KEY='gradeTool.bkAuto.v1';
+let bkAuto=true,bkAutoWarned=false;
 const BK_ACC=['','고침','그대로 둠','논의 필요'];
-function bkStoreInit(){try{const j=JSON.parse(localStorage.getItem(BK_ST_KEY)||'{}')||{};bkState=(j&&typeof j==='object')?j:{}}catch(e){bkState={}}}
-function bkSaveState(){try{localStorage.setItem(BK_ST_KEY,JSON.stringify(bkState))}catch(e){}}
+function bkAutoInit(){try{bkAuto=localStorage.getItem(BK_AUTO_KEY)!=='0'}catch(e){bkAuto=true}}
+function bkStoreInit(){bkAutoInit();if(!bkAuto){bkState={};return}try{const j=JSON.parse(localStorage.getItem(BK_ST_KEY)||'{}')||{};bkState=(j&&typeof j==='object')?j:{}}catch(e){bkState={}}}
+function bkSaveState(){if(!bkAuto)return;try{localStorage.setItem(BK_ST_KEY,JSON.stringify(bkState))}catch(e){}try{bkPaintAuto()}catch(e){}}
+function bkDropSaved(){try{localStorage.removeItem(BK_LIST_KEY);localStorage.removeItem(BK_ST_KEY)}catch(e){}}
+function bkQuotaToast(){toast('브라우저 저장 공간이 부족해 점검 목록을 자동 저장하지 못했어요. 점검 목록을 비우거나 작업 저장 파일로 백업한 뒤 다시 시도해 주세요',9000)}
+function bkListSnap(){
+  const sel=$('#bkArea');
+  return {v:1,app:'grade-helper-bulk-check',ver:APP_VER,saved:new Date().toISOString(),
+    opt:{area:sel?sel.value:'auto',long:+($('#bkLong')||{}).value||120},
+    anon:bkAnon?{counts:bkAnon.counts||{},tags:(bkAnon.tags||[]).slice(0,40)}:null,
+    rowRes:(bkRowRes||[]).slice(0,400),
+    items:bkItems.map(it=>({id:it.id||'',label:it.label||'',text:it.text,key:it.key||'',row:it.row,col:it.col,cls:it.cls||'',no:it.no==null?null:it.no,src:it.src||'',subjHint:it.subjHint||'',area:it.area||'',kind:it.kind||''}))};
+}
+function bkSaveList(){
+  if(!bkAuto)return false;
+  if(!bkItems.length)return true;   /* 빈 목록은 저장하지 않음(비우기 때 삭제됨) */
+  try{localStorage.setItem(BK_LIST_KEY,JSON.stringify(bkListSnap()));bkAutoWarned=false;return true}
+  catch(e){if(!bkAutoWarned){bkAutoWarned=true;bkQuotaToast()}return false}
+}
+function bkPaintAuto(){
+  const cb=$('#bkAutoSave');if(cb)cb.checked=bkAuto;
+  const lbl=cb&&cb.closest?cb.closest('label'):null;if(lbl)lbl.classList.toggle('off',!bkAuto);
+  const n=$('#bkAutoNote');
+  if(n){
+    let when='';
+    try{const j=JSON.parse(localStorage.getItem(BK_LIST_KEY)||'null');if(j&&j.saved){const d=new Date(j.saved);when=' · 마지막 저장 '+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}}catch(e){}
+    n.textContent=bkAuto?(bkItems.length?`이 브라우저에만 ${bkItems.length}개 목록·확인·메모를 저장 중${when} (이름·학교 없음)`:'새로고침해도 점검 목록이 이 브라우저에만 남아요 (이름·학교 없음)'):(bkItems.length?`끔 — 지금 목록 ${bkItems.length}개는 저장되지 않아 새로고침·탭 닫기 시 사라져요`:'끔 — 이 브라우저에 아무것도 저장하지 않아요');
+  }
+  const pi=$('#bkPrivInfo');
+  if(pi){const st=Object.keys(bkState||{}).length;pi.textContent=(bkItems.length||st)?`지금 이 기기에 저장된 점검 목록 ${bkItems.length}개 · 확인·메모 ${st}건`:'지금 이 기기에 저장된 점검 목록이 없어요.'}
+}
+function bkSetAuto(on){
+  bkAuto=!!on;try{localStorage.setItem(BK_AUTO_KEY,bkAuto?'1':'0')}catch(e){}
+  if(!bkAuto){bkDropSaved();toast('이 기기에만 자동 저장을 껐어요 — 저장본을 지웠어요. 지금 목록은 새로고침·탭 닫기 시 사라져요',7000)}
+  else{bkSaveList();bkSaveState();toast('이 기기에만 자동 저장을 켰어요 — 새로고침해도 목록이 남아요',5000)}
+  bkPaintAuto();
+}
+function bkUnsavedWarn(){try{return !bkAuto&&Array.isArray(bkItems)&&bkItems.length>0}catch(e){return false}}
+function bkWipeLocal(){
+  bkItems=[];bkAnon=null;bkFix={};bkAI={};bkRowRes=[];bkDeep=null;bkSeen={};bkState={};
+  bkDropSaved();
+  try{if($('#bkOut'))$('#bkOut').innerHTML='';if($('#bkAnon'))$('#bkAnon').innerHTML='';if($('#bkPaste'))$('#bkPaste').value=''}catch(e){}
+  bkPaintAuto();
+}
+async function bkListClearAsk(){
+  const n=bkItems.length,st=Object.keys(bkState||{}).length;
+  if(!n&&!st){toast('비울 점검 목록이 없어요');return}
+  if(!(await askConfirm(`이 기기의 점검 목록 ${n}개와 확인·메모 ${st}건을 지울까요? 되돌릴 수 없어요 (점검용 엑셀·백업 파일로 받아 둔 것은 그대로예요)`,'목록 비우기')))return;
+  bkWipeLocal();toast('점검 목록과 저장본을 비웠어요');
+}
+async function bkPrivWipeAsk(){
+  const n=bkItems.length,st=Object.keys(bkState||{}).length;
+  if(!n&&!st){toast('이 기기에 저장된 점검 목록이 없어요');return}
+  if(!(await askConfirm(`이 브라우저에 저장된 점검 목록 ${n}개와 확인·메모 ${st}건을 지울까요? 되돌릴 수 없어요`,'지우기')))return;
+  bkWipeLocal();toast('이 기기에 저장된 점검 목록·확인·메모를 지웠어요');
+}
+function bkRestoreList(){
+  bkAutoInit();
+  if(!bkAuto){bkDropSaved();bkPaintAuto();return 0}
+  let j=null;try{j=JSON.parse(localStorage.getItem(BK_LIST_KEY)||'null')}catch(e){j=null}
+  let n=0;
+  if(j&&Array.isArray(j.items)&&j.items.length){
+    const optS=j.opt||{};const sel=$('#bkArea');
+    if(sel&&optS.area&&[...sel.options].some(o=>o.value===optS.area))sel.value=optS.area;
+    if(optS.long&&$('#bkLong'))$('#bkLong').value=optS.long;
+    const items=[];
+    j.items.forEach(it=>{
+      if(!it||typeof it.text!=='string'||it.text.length<6)return;
+      const o={id:it.id||'',label:it.label||'',text:it.text,key:it.key||'',row:it.row,col:it.col,cls:it.cls||'',no:it.no==null?null:it.no,src:it.src||'',subjHint:it.subjHint||'',area:it.area||''};
+      if(it.kind==='beh')o.kind='beh';
+      bkShape(o,sel?sel.value:'auto');
+      o._uid=bkUid(o);if(!o.key)o.key='bk|r|'+o._uid;
+      items.push(o);
+    });
+    if(items.length){
+      bkItems=items;bkSeen={};bkFix={};bkAI={};
+      bkItems.forEach(it=>{bkSeen[it._uid]=bkHash(bkNormTxt(it.text))});
+      bkAnon=(j.anon&&typeof j.anon==='object')?{counts:j.anon.counts||{},tags:Array.isArray(j.anon.tags)?j.anon.tags.slice(0,40):[]}:null;
+      bkRowRes=Array.isArray(j.rowRes)?j.rowRes:[];
+      if(bkAnon&&$('#bkAnon'))$('#bkAnon').innerHTML=bkAnon.tags.map(x=>`<span>${esc(x)}</span>`).join('');
+      bkItems=checkAll(bkItems,bkOpt());
+      try{bkDeep=bkDeepScan(bkItems)}catch(e){bkDeep=null}
+      bkRender();n=bkItems.length;
+    }
+  }
+  bkPaintAuto();
+  if(n)toast(`저장해 둔 점검 목록 ${n}개를 불러왔어요 — 이어서 점검하세요`,5000);
+  return n;
+}
 function bkHash(s){let h=2166136261>>>0;s=String(s||'');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
 function bkNormTxt(t){return String(t||'').replace(/\s+/g,' ').trim()}
 function bkStOf(uid){return bkState[uid]||{st:'',memo:''}}
@@ -6173,6 +6286,7 @@ async function bkRun(items){
   bkItems=checkAll(bkItems,bkOpt());
   try{bkDeep=bkDeepScan(bkItems)}catch(e){bkDeep=null;console.warn('bkDeepScan',e)}
   setTab('check');bkRender();
+  bkSaveList();bkPaintAuto();
   const n=bkItems.filter(it=>it.issues.length).length;
   toast(`글 ${bkItems.length}개를 점검했어요 — ${n}개에서 걸렸어요`);
   const out=$('#bkOut');if(out)out.scrollIntoView({behavior:'smooth',block:'start'});
@@ -6862,7 +6976,9 @@ document.addEventListener('click',async e=>{
   case 'bkFromApp':{const its=bkAppItems();if(!its.length){toast('앱에 저장된 교과·행발·창체 결과가 없어요');break}const st=bkIngest(its);bkAnon={counts:{},tags:['📚 앱에 만든 문장 '+st.added+'개'+(st.dup?' · 이미 불러온 글 '+st.dup+'건 건너뜀':'')+(st.upd?' · 바뀐 글 '+st.upd+'건 갱신':'')]};$('#bkAnon').innerHTML=bkAnon.tags.map(x=>`<span>${esc(x)}</span>`).join('');if(!st.added&&!st.upd){setTab('check');bkRender();toast('이미 불러온 글은 건너뛰었어요');break}await bkRun(bkItems);break}
   case 'bkStateBackup':await bkStateBackup();break;
   case 'bkStateRestore':$('#bkStateFile').click();break;
-  case 'bkClear':bkItems=[];bkAnon=null;bkFix={};bkAI={};bkRowRes=[];bkDeep=null;bkSeen={};$('#bkOut').innerHTML='';$('#bkAnon').innerHTML='';$('#bkPaste').value='';toast('일괄 점검을 비웠어요');break;
+  case 'bkClear':bkItems=[];bkAnon=null;bkFix={};bkAI={};bkRowRes=[];bkDeep=null;bkSeen={};$('#bkOut').innerHTML='';$('#bkAnon').innerHTML='';$('#bkPaste').value='';try{if(bkAuto)localStorage.removeItem(BK_LIST_KEY)}catch(e){}bkPaintAuto();toast('일괄 점검을 비웠어요');break;
+  case 'bkListClear':await bkListClearAsk();break;
+  case 'bkPrivWipe':await bkPrivWipeAsk();break;
   case 'rosterUse':rosterUse(+b.dataset.i);break;
   case 'rosterNow':{const s=subj();rosterSave(rosterFromSubject(s,s.name));renderSubj();toast(`지금 ${esc(s.name)} 배치(${S.nStu}명)를 명단 틀로 저장했어요`);break}
   case 'rosterDel':{const a=rosterLoad();a.splice(+b.dataset.i,1);rosterWrite(a);renderSubj();toast('명단 틀 하나를 지웠어요');break}
@@ -7002,6 +7118,7 @@ document.addEventListener('focusin',e=>{
   try{snapPush(w,'문장 수정')}catch(err){}
 });
 document.addEventListener('change',e=>{
+  if(e.target.id==='bkAutoSave'){bkSetAuto(e.target.checked);return}
   if(e.target.dataset&&e.target.dataset.bkst!=null){bkSetSt(e.target.dataset.bkst,e.target.value);return}
   if(e.target.dataset&&e.target.dataset.grd!=null){const v=e.target.value;if(GB[v]&&S.grade!==v){const oldG=S.grade;S.grade=v;applyGradeDefaults(oldG);save();renderRecog();renderSubj();toast(`${GB[v].label} 기준으로 바꿨어요 — 어휘·문장 길이 기준이 함께 바뀌어요`,6000)}return}
   if(e.target.dataset&&e.target.dataset.jump!=null){jumpTo(e.target.dataset.jump,e.target.value);return}
@@ -7122,7 +7239,7 @@ document.addEventListener('keydown',ev=>{const tag=(document.activeElement||{}).
   if(S.tab==='beh'&&!$('#behMulti').checked){S.behSel=Math.min(S.nStu,Math.max(1,S.behSel+d));save();renderBeh();ev.preventDefault()}
   else if(S.tab==='stu'){ovSel=Math.min(S.nStu,Math.max(1,ovSel+d));renderStu();ev.preventDefault()}
   else if(S.tab==='log'){logSel=Math.min(S.nStu,Math.max(1,logSel+d));renderLog();ev.preventDefault()}});
-showLanding(!S.started);setTab(S.tab);renderAIState();try{renderCv()}catch(e){}try{paintChrome()}catch(e){}try{kbInit()}catch(e){}
+showLanding(!S.started);setTab(S.tab);renderAIState();try{renderCv()}catch(e){}try{paintChrome()}catch(e){}try{kbInit()}catch(e){}try{bkRestoreList()}catch(e){console.warn('bkRestoreList',e)}
 setTimeout(()=>{ensureXLSX().then(ok=>{if(!ok)toast('엑셀 도구를 못 불러왔어요. 인터넷 연결을 확인해 주세요 (CSV는 처리돼요)',8000)})},1500);
 ensureClaude(10000);
 
