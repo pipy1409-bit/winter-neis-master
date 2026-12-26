@@ -1304,6 +1304,29 @@ main{padding-block:24px 96px}
   .hdact #saveState{min-height:0;align-self:center}
 }
 </style>
+<style data-checkplus="1">
+/* 2026.12.26-1 최종 점검 보강 — 유사문장 전수 대조 · 점검용 엑셀 · 확인·메모 */
+.bkaccept{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.bkaccept select{min-height:34px;padding:2px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:inherit;font:inherit;font-size:13px}
+.bkaccept input{flex:1 1 180px;min-width:0;min-height:34px;padding:2px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:inherit;font:inherit;font-size:13px}
+.bkb{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.bkb.severe{background:#fde2e1;color:#8a1c14;border-color:#f3b6b1}
+.bkb.similar{background:#fff4c6;color:#6b5300;border-color:#efd87a}
+.bkb.spell{background:#e3efff;color:#1a4a82;border-color:#b9d4f5}
+.bkdt{table-layout:fixed}
+.bkdt .bkwho{display:inline-block;margin:0 6px 2px 0;font-weight:700;font-size:12.5px}
+.bkdt .bkwho i{font-style:normal;font-weight:400;color:var(--muted)}
+.bkh{font-size:13.5px;margin:14px 0 2px}
+@media(max-width:600px){
+  .bkdt{display:block;width:100%;table-layout:auto}
+  .bkdt tbody{display:block;width:100%}
+  .bkdt col,.bkdt thead{display:none}
+  .bkdt tr{display:block;width:100%;border-bottom:1px solid var(--rule);padding:6px 0}
+  .bkdt td{display:block;width:auto!important;border:0;padding:2px 0}
+  .bkdat{overflow-x:auto}
+  .bkaccept input{flex-basis:100%}
+}
+</style>
 </head>
 <body>
 <div class="landing hide" id="landing"><div class="inner">
@@ -1618,9 +1641,9 @@ main{padding-block:24px 96px}
   <div class="card" id="bkCard">
     <div class="row between" style="flex-wrap:wrap;gap:8px">
       <div><h2 style="margin-bottom:4px">🔍 이미 쓴 생기부 전체 일괄 점검</h2>
-        <p class="lead" style="margin:0">나이스에서 내려받은 <b>기존 생기부 엑셀·CSV</b>나 여러 학생 글을 <b>한 번에</b> 올리면, 이 브라우저에서 <b>이름·학교를 먼저 지운 뒤</b> ① 반 전체 중복·같은 틀 ② 금지어·과장·약한 평가어·부정 어미 ③ 맞춤법 ④ 명지초 양식(동아리 줄바꿈·진로 마을·행발 5문장 240~280자, 3학년 260~340자)과 ⑤ 필수 칸(교과·창체 3영역·행발) 빈칸·출결 일수(기타결석 필수·미인정은 참고)·줄 밀림을 <b>한 장의 표</b>로 잡아 주고, 문제가 있는 글만 골라 <b>수정본(전→후)</b>을 뽑아 줘요.</p></div>
+        <p class="lead" style="margin:0">나이스에서 내려받은 <b>기존 생기부 엑셀·CSV</b>나 여러 학생 글을 <b>한 번에</b> 올리면, 이 브라우저에서 <b>이름·학교를 먼저 지운 뒤</b> ① 반 전체 중복·같은 틀 ② 금지어·과장·약한 평가어·부정 어미 ③ 맞춤법 ④ 명지초 양식(동아리 줄바꿈·진로 마을·행발 5문장 240~280자, 3학년 260~340자)과 ⑤ 필수 칸(교과·창체 3영역·행발) 빈칸·출결 일수(기타결석 필수·미인정은 참고)·줄 밀림을 <b>한 장의 표</b>로 잡아 주고, 문제가 있는 글만 골라 <b>수정본(전→후)</b>을 뽑아 줘요. <b>다른 반 파일·여러 시트</b>를 이어 올리면 <b>학년 전체 유사문장(70%↑)·한 학생 영역 반복·문구 쏠림</b>까지 대조하고, <b>이름 칸을 뺀 점검용 엑셀(.xlsx — 색 구분·[확인] 드롭다운·메모)</b>로 내보낼 수 있어요.</p></div>
     </div>
-    <div class="row privacy" style="margin:10px 0 4px"><span>🔒 점검은 이 브라우저 안에서</span><span>🚫 이름·학교는 서버로 안 감</span><span>📋 수정본은 바로 붙여넣기</span></div>
+    <div class="row privacy" style="margin:10px 0 4px"><span>🔒 점검은 이 브라우저 안에서</span><span>🚫 이름·학교는 서버로 안 감</span><span>📋 수정본은 바로 붙여넣기</span><span>📥 점검용 엑셀은 이름 칸 없음</span></div>
     <div class="grid2">
       <div><div class="drop" id="bkDrop"><b>생기부 엑셀·CSV 올리기</b> (여러 파일 한 번에 · 원본 그대로)<div class="note">번호·이름·과목별 특기사항이 들어 있는 일람표, 종합일람표 모두 돼요</div></div><input type="file" id="bkXlsFile" accept=".xls,.xlsx,.csv" multiple class="hide"></div>
       <label class="f">또는 붙여넣기 (한 줄에 한 학생 · "번호[탭]내용"도 가능)<textarea id="bkPaste" rows="4" placeholder="3	체육 활동에 즐겁게 참여하여 …"></textarea></label>
@@ -1632,8 +1655,10 @@ main{padding-block:24px 96px}
       <button class="btn" data-act="bkFix">📋 수정본 만들기</button>
       <span class="prog" id="bkProg"></span>
     </div>
+    <div class="row" style="margin:8px 0 0;gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="bkFromApp">➕ 앱에 만든 문장 불러오기</button><span class="note">지금 앱에 있는 교과·행발·창체 결과를 점검 목록에 더해요 (이 브라우저 안)</span></div>
     <div class="bkanon" id="bkAnon"></div>
-    <p class="note" style="margin:8px 0 0">올리는 순간 학교명·학년반·학생 이름을 이 브라우저 메모리에서 지우고, 지운 칸을 아래에 표시해요. AI 수정본은 <b>문제가 걸린 글만</b> 보냅니다(이름·학교 없음).</p>
+    <input type="file" id="bkStateFile" accept=".json,application/json" class="hide">
+    <p class="note" style="margin:8px 0 0">올리는 순간 학교명·학생 이름을 이 브라우저 메모리에서 지우고(반·번호·영역만 남김), 지운 칸을 아래에 표시해요. 여러 파일·시트를 이어 올리면 이미 불러온 글은 건너뛰고 새 글만 더해요. AI 수정본은 <b>문제가 걸린 글만</b> 보냅니다(이름·학교 없음). 점검용 엑셀에도 학생 이름 칸은 없어요.</p>
   </div>
   <div id="bkOut"></div>
     <div class="card hide" id="ckAICard">
@@ -3305,7 +3330,7 @@ function dropZone(zone,input,fn){
 /* ---------- AI ---------- */
 /* Gemini Canvas(gemini.google.com 공유 앱) 안에서는 API 키 없이(apiKey="") Gemini를 호출할 수 있음.
    Canvas에서 다른 모델 이름을 써야 하면 아래 CANVAS_MODEL 한 줄만 바꾸면 됨. */
-const APP_VER='2026.12.25-4';
+const APP_VER='2026.12.26-1';
 const CANVAS_MODEL=window.__CANVAS_MODEL||'gemini-3-flash-preview';
 /* 캔버스의 키 없는 호출은 그때그때 캔버스가 허용한 모델 하나만 돼요. 안 되면 아래 순서로 낮은 모델까지 차례로 시도해요. */
 const CANVAS_FALLBACK=[CANVAS_MODEL,'gemini-3-flash-preview','gemini-2.5-flash-preview-09-2025','gemini-2.5-flash-preview-05-20','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-flash-lite-preview','gemini-3.5-flash','gemini-2.0-flash'].filter((x,i,a)=>x&&a.indexOf(x)===i);
@@ -3873,7 +3898,7 @@ async function kbSearchNow(){const inp=document.getElementById('kbQ');if(!inp)re
   if(!obj)obj=kbLocalSearch(q,KB.type||'',KB.band||'');
   if(seq!==kbTid)return; kbRenderResults(obj,q,src)}
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='kbQ'&&e.key==='Enter'){e.preventDefault();kbSearchNow()}});
-try{window.__WN={get S(){return S},get KB(){return KB},get APP_VER(){return APP_VER},get srchState(){return srchState},get kbStdCache(){return kbStdCache},get kbCreCache(){return kbCreCache},get kbStdCacheKey(){return kbStdCache.key},fixTerms:fixTerms,checkText:checkText,checkAll:checkAll,swapCheck:swapCheck,dupSayCheck:dupSayCheck,TITLES:TITLES,lvLenBands:lvLenBands,GRADE_VOCAB:GRADE_VOCAB,LV_LADDER:LV_LADDER,STIFF_TERM:STIFF_TERM,stdMeta:stdMeta,kbSearchNow:kbSearchNow,aiEffective:aiEffective,paintKbPill:paintKbPill,save:save,renderSubj:renderSubj,setTab:setTab,applyTheme:applyTheme,rosterLoad:rosterLoad,stdInfoHTML:stdInfoHTML,stdSemOpts:stdSemOpts,stdBand:stdBand,stdPoolLen:stdPoolLen,STD14_FULL:STD14_FULL,selfDedupe:selfDedupe,gradeRuleBlock:gradeRuleBlock,gradeSubjBlock:gradeSubjBlock,subjPrompt:subjPrompt,totalPrompt:totalPrompt,behPrompt:behPrompt,ccePrompt:ccePrompt,bkRowCheckAoA:bkRowCheckAoA,reqSubjects:reqSubjects,reqSubjWarnHTML:reqSubjWarnHTML,cceLenDef:cceLenDef,behLenDef:behLenDef,applyGradeDefaults:applyGradeDefaults,GOOD_EX3:GOOD_EX3,SPELL3:SPELL3,subjTarget:subjTarget,applySubjTarget:applySubjTarget,stdBand:stdBand,mjGradeKeys:mjGradeKeys,bandOf:bandOf,behShapeCheck:behShapeCheck,cceFmtCheck:cceFmtCheck,auditData:auditData,gate:gate,bkRowResHTML:bkRowResHTML};}catch(e){}
+try{window.__WN={get S(){return S},get KB(){return KB},get APP_VER(){return APP_VER},get srchState(){return srchState},get kbStdCache(){return kbStdCache},get kbCreCache(){return kbCreCache},get kbStdCacheKey(){return kbStdCache.key},fixTerms:fixTerms,checkText:checkText,checkAll:checkAll,swapCheck:swapCheck,dupSayCheck:dupSayCheck,TITLES:TITLES,lvLenBands:lvLenBands,GRADE_VOCAB:GRADE_VOCAB,LV_LADDER:LV_LADDER,STIFF_TERM:STIFF_TERM,stdMeta:stdMeta,kbSearchNow:kbSearchNow,aiEffective:aiEffective,paintKbPill:paintKbPill,save:save,renderSubj:renderSubj,setTab:setTab,applyTheme:applyTheme,rosterLoad:rosterLoad,stdInfoHTML:stdInfoHTML,stdSemOpts:stdSemOpts,stdBand:stdBand,stdPoolLen:stdPoolLen,STD14_FULL:STD14_FULL,selfDedupe:selfDedupe,gradeRuleBlock:gradeRuleBlock,gradeSubjBlock:gradeSubjBlock,subjPrompt:subjPrompt,totalPrompt:totalPrompt,behPrompt:behPrompt,ccePrompt:ccePrompt,bkRowCheckAoA:bkRowCheckAoA,reqSubjects:reqSubjects,reqSubjWarnHTML:reqSubjWarnHTML,cceLenDef:cceLenDef,behLenDef:behLenDef,applyGradeDefaults:applyGradeDefaults,GOOD_EX3:GOOD_EX3,SPELL3:SPELL3,subjTarget:subjTarget,applySubjTarget:applySubjTarget,stdBand:stdBand,mjGradeKeys:mjGradeKeys,bandOf:bandOf,behShapeCheck:behShapeCheck,cceFmtCheck:cceFmtCheck,auditData:auditData,gate:gate,bkRowResHTML:bkRowResHTML,get bkItems(){return bkItems},get bkDeep(){return bkDeep},get bkState(){return bkState},get bkSeen(){return bkSeen},get bkRowRes(){return bkRowRes},bkSheetItems,readAoASheets,bkDeepScan,bkChkRows,bkSortRows,bkBuildXlsx,bkChkXlsx,bkIngest,bkSetSt,bkSetMemo,bkStateRestoreFile,bkSentenceList,bkWho,bkAreaName,bkUid};}catch(e){}
 
 function aiEffective(){const m=S.ai.mode||'auto';const M=window.MultiAI;
   if(m==='manual')return 'manual';if(m==='canvas')return 'canvas';
@@ -5583,7 +5608,7 @@ async function aiReview(btn){
 function runCheck(items){ckItems=checkAll(items,{max:+$('#ckMax').value||0,long:+$('#ckLong').value||120});setTab('check');renderCk()}
 
 /* ---------- 10. 이미 쓴 생기부 일괄 점검 · 명단/수준 틀 기억 ---------- */
-let bkItems=[],bkAnon=null,bkFix={},bkAI={},bkBusy=false,bkRowRes=[];
+let bkItems=[],bkAnon=null,bkFix={},bkAI={},bkBusy=false,bkRowRes=[],bkDeep=null,bkState={},bkSeen={};
 const BK_GROUPS=[
   {id:'g1',name:'① 반 전체 중복·같은 틀',ids:['dup','sim','tpl','endrep','overuse','rep','expect2','trigram','selfdup','rowshift'],hint:'3명 이상 같은 문장, 한 칸 안 같은 문장(A.B.A.B.), 줄 밀림, 반 전체 같은 틀·끝맺음, 3글자 묶음 60% 겹침'},
   {id:'g2',name:'② 금지어·과장·평가어',ids:['ban','praise','exag','weak','neg','yorg','sv','song','cnt','wish','can','expect'],hint:'완벽히·탁월함·극대화·최적, 무난하게, ~필요함'},
@@ -5609,6 +5634,452 @@ function bkShape(it,sel){
   return it;
 }
 const bkOpt=()=>({max:0,long:+($('#bkLong')||{}).value||120});
+/* ===== 2026.12.26-1 최종 점검 보강 =====
+   ① 반·번호·영역(과목) 인식(다중 파일·시트) ② 유사문장·한 학생 영역 반복·문구 쏠림 전수 대조
+   ③ 이름 칸을 뺀 학년 공동 점검용 엑셀(.xlsx, 색 구분·[확인] 드롭다운·메모) ④ 재업로드 중복 건너뛰기
+   ⑤ 확인·메모 JSON 백업/복원 — 모든 계산·파일 생성은 이 브라우저 안에서만 */
+const BK_ST_KEY='gradeTool.bkState.v1';
+const BK_ACC=['','고침','그대로 둠','논의 필요'];
+function bkStoreInit(){try{const j=JSON.parse(localStorage.getItem(BK_ST_KEY)||'{}')||{};bkState=(j&&typeof j==='object')?j:{}}catch(e){bkState={}}}
+function bkSaveState(){try{localStorage.setItem(BK_ST_KEY,JSON.stringify(bkState))}catch(e){}}
+function bkHash(s){let h=2166136261>>>0;s=String(s||'');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
+function bkNormTxt(t){return String(t||'').replace(/\s+/g,' ').trim()}
+function bkStOf(uid){return bkState[uid]||{st:'',memo:''}}
+function bkSetSt(uid,v){const o=bkState[uid]=Object.assign({st:'',memo:''},bkState[uid]||{});o.st=BK_ACC.includes(v)?v:'';bkSaveState()}
+function bkSetMemo(uid,v){const o=bkState[uid]=Object.assign({st:'',memo:''},bkState[uid]||{});o.memo=String(v||'').slice(0,300);bkSaveState()}
+function bkStateCtl(uid){if(!uid)return '';const s=bkStOf(uid);return `<div class="bkaccept"><label class="note">확인 <select data-bkst="${esc(uid)}" aria-label="확인 상태">${BK_ACC.map(o=>`<option value="${esc(o)}"${s.st===o?' selected':''}>${o||'— 선택 —'}</option>`).join('')}</select></label><input type="text" data-bkmemo="${esc(uid)}" value="${esc(s.memo||'')}" placeholder="메모 (예: 이 문장만 고침)" maxlength="200" aria-label="확인 메모"></div>`}
+function bkDateStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+async function bkStateBackup(){
+  const data={app:'grade-helper-bulk-check',ver:APP_VER,saved:new Date().toISOString(),states:bkState};
+  await saveFile(`생기부_점검_확인메모_${bkDateStr()}.json`,new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+  toast(`확인·메모 ${Object.keys(bkState).length}건을 백업 파일로 저장했어요`);
+}
+async function bkStateRestoreFile(f){try{
+  const j=JSON.parse(await f.text());const st=(j&&j.states)||j||{};let n=0;
+  Object.keys(st).forEach(k=>{const v=st[k];if(!v||typeof v!=='object')return;bkState[k]={st:BK_ACC.includes(v.st)?v.st:'',memo:String(v.memo||'').slice(0,300)};n++});
+  bkSaveState();bkRender();toast(`확인·메모 ${n}건을 불러왔어요`);
+}catch(e){toast('백업 파일을 읽지 못했어요: '+e.message)}}
+
+/* ---- 반(분반)·영역(과목) 인식 ---- */
+function bkClsFromText(s){
+  s=String(s||'');
+  let m=s.match(/(\d{1,2})\s*학년\s*[^\d\n]{0,4}(\d{1,2})\s*반/);if(m)return (+m[2])+'반';
+  m=s.match(/(?:^|[^0-9\-–])(\d{1,2})\s*반(?![가-힣])/);if(m)return (+m[1])+'반';
+  m=s.trim().match(/^(\d)\s*[-–]\s*(\d{1,2})$/);if(m)return (+m[2])+'반';
+  return '';
+}
+function bkClassInfo(aoaOrig,fname,sheet){
+  let cls=bkClsFromText(sheet)||bkClsFromText(String(fname||''));
+  if(!cls){for(let r=0;r<Math.min(aoaOrig.length,12)&&!cls;r++){for(const v of (aoaOrig[r]||[])){const s=String(v==null?'':v);if(s.length>60)continue;const c=bkClsFromText(s);if(c){cls=c;break}}}}
+  return cls;
+}
+function bkSubjHint(fname,sheet){try{return detectSubject([],String(fname||'')+' '+String(sheet||''))||''}catch(e){return ''}}
+function bkAreaName(it){
+  const L=String(it.label||'').trim();
+  if(L){
+    if(/행발|행동특성/.test(L))return '행발';
+    if(/창체|창의적\s*체험/.test(L))return '창체';
+    if(/교과학습발달|^교과$/.test(L))return '교과';
+    const s=SUBJECTS.find(x=>L.includes(x));if(s)return s;
+    return L.replace(/\s+/g,' ').slice(0,24);
+  }
+  return it.area||it.subjHint||'교과';
+}
+function bkAreaKey(it){return String(it.label||'').trim()||bkAreaName(it)}
+function bkNoOf(it){if(it.no!=null)return it.no;const m=String(it.id||'').match(/^\d+/);return m?+m[0]:''}
+function bkWho(it){return (it.cls?it.cls+' ':'')+(it.no!=null?it.no+'번':String(it.id||''))}
+function bkUid(it){return [it.cls||it.src||'',bkNoOf(it)||String(it.id||''),bkAreaKey(it)].join('|')}
+function bkStu(it){return [it.cls||it.src||'',bkNoOf(it)||String(it.id||'')].join('|')}
+function bkFindNumHdr(aoa){
+  const ex=findNumHeader(aoa);if(ex)return ex;
+  for(let r=0;r<aoa.length;r++){const row=aoa[r]||[];for(let c=0;c<row.length;c++){const s=ns(row[c]);if(/^(학년[-–]?반[-–]?)?번호$/.test(s)||/^학번$/.test(s)||/학년.*반.*번호/.test(s)){
+    const rows=[];let miss=0;for(let k=r+1;k<aoa.length&&miss<3;k++){const v=cellStr((aoa[k]||[])[c]);if(/^\d{1,2}([-–]\d{1,2}){0,2}$/.test(v)){rows.push(k);miss=0}else if(rows.length)miss++}
+    if(rows.length)return {r,c,rows}}}}
+  return null;
+}
+function bkSheetItems(aoaOrig,fname,sheet){
+  const mm=maskAoA(aoaOrig);const aoa=mm.aoa;
+  const cls0=bkClassInfo(aoaOrig,fname,sheet);
+  let clsCol=-1;for(let r=0;r<Math.min(aoa.length,15)&&clsCol<0;r++){(aoa[r]||[]).forEach((v,c)=>{if(clsCol<0&&/^(반|학급)$/.test(ns(v)))clsCol=c})}
+  const h=bkFindNumHdr(aoa);const items=[];
+  const hint=bkSubjHint(fname,sheet);
+  const srcTok=(String(fname||'').replace(/\.[^.]+$/,'').slice(0,20)||'파일')+'#'+String(sheet||'');
+  aoa.forEach((row0,r)=>{
+    const row=(row0||[]).map(v=>v==null?'':String(v).trim());
+    let cls=cls0,no=null;
+    if(h){const raw=String(row[h.c]||'').trim();let m;
+      if((m=raw.match(/^(\d{1,2})[-–](\d{1,2})[-–](\d{1,2})$/))){cls=cls||((+m[2])+'반');no=parseInt(m[3],10)}
+      else if(/^\d{1,2}$/.test(raw))no=parseInt(raw,10)}
+    if(clsCol>=0){const m=String(row[clsCol]||'').trim().match(/^(\d{1,2})\s*반?$/);if(m)cls=(+m[1])+'반'}
+    row.forEach((v,c)=>{
+      if(v.length<15||!/[가-힣]/.test(v))return;
+      const label=h?(String((aoa[h.r]||[])[c]||'').trim()):'';
+      if(h&&label&&ns(v)===ns(label))return;
+      const it={id:(no!=null?no+'번':(r+1)+'행'),label,text:v,key:'bk|'+srcTok+'|'+r+'_'+c,row:r,col:c,cls:cls||'',no,src:srcTok,subjHint:hint};
+      it._uid=bkUid(it);items.push(it);
+    });
+  });
+  const rowRes=bkRowCheckAoA(aoaOrig,cls0||sheet||'');
+  return {mm,items,rowRes,cls:cls0};
+}
+function bkAppItems(){
+  const out=[];const push=(no,label,text,srcTag)=>{text=String(text||'').trim();if([...text].length<15)return;
+    const o={id:no+'번',label,text,key:'bk|app|'+srcTag+'|'+no,no:+no,cls:'',src:'앱 결과',subjHint:/^(국어|수학|사회|과학|영어|도덕|실과|체육|음악|미술)$/.test(label)?label:''};o._uid=bkUid(o);out.push(o)};
+  try{Object.keys(S.merged||{}).forEach(subj=>{const M=S.merged[subj]||{};Object.keys(M).forEach(no=>push(+no,subj,M[no],'subj:'+subj))})}catch(e){}
+  try{Object.keys(S.behOut||{}).forEach(no=>push(+no,'행발',[].concat(S.behOut[no]||'').join(' '),'beh'))}catch(e){}
+  try{const c=S.cce||{};Object.keys(c.out||{}).forEach(no=>push(+no,'창체('+(c.outArea||'창체')+')',c.out[no],'cce'))}catch(e){}
+  return out;
+}
+async function readAoASheets(file){
+  await ensureXLSX();const buf=await file.arrayBuffer();
+  if(window.XLSX){const wb=XLSX.read(buf,{type:'array'});const out=[];
+    for(const nm of wb.SheetNames){const ws=wb.Sheets[nm];if(!ws)continue;const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});if(aoa.some(r=>(r||[]).some(v=>String(v==null?'':v).trim())))out.push({sheet:nm,aoa})}
+    return out}
+  if(/\.csv$/i.test(file.name)){const t=new TextDecoder().decode(buf);return [{sheet:'CSV',aoa:t.split(/\r?\n/).map(l=>l.split(','))}]}
+  throw new Error('엑셀 읽기 라이브러리를 불러오지 못했어요(인터넷 연결 확인). CSV로 저장해 올려 주세요.');
+}
+function bkIngest(newItems){
+  const stats={added:0,dup:0,upd:0};const map=new Map();bkItems.forEach(it=>{if(it._uid)map.set(it._uid,it)});
+  newItems.forEach(it=>{
+    it._uid=it._uid||bkUid(it);const h=bkHash(bkNormTxt(it.text));
+    if(bkSeen[it._uid]===h){stats.dup++;return}
+    const ex=map.get(it._uid);
+    if(ex){if(bkNormTxt(ex.text)===bkNormTxt(it.text)){stats.dup++;bkSeen[it._uid]=h;return}
+      ex.text=it.text;if(it.label)ex.label=it.label;ex.no=it.no;if(it.cls)ex.cls=it.cls;ex.issues=[];stats.upd++;bkSeen[it._uid]=h;return}
+    map.set(it._uid,it);bkItems.push(it);stats.added++;bkSeen[it._uid]=h;
+  });
+  return stats;
+}
+
+/* ---- 문장 나누기 + 쪽 영역(창체는 자율·동아리·진로, 교과 뭉침 칸은 과목 머리말) ---- */
+function bkSentenceList(it){
+  const t=String(it.text||'');const base=bkAreaName(it);const out=[];
+  const lines=[];let pos=0;t.split('\n').forEach(ln=>{lines.push([pos,pos+ln.length]);pos+=ln.length+1});
+  const lineSub=ln=>{const s=String(ln||'').trim();if(/^[(（][^)）\n]{1,26}[)）]/.test(s))return '동아리';if(/진로|마을|직업|교육원/.test(s))return '진로';return '자율·자치'};
+  sentenceRanges(t).forEach(([a,b])=>{
+    const s=t.slice(a,b).trim();if([...s].length<6)return;
+    let ar=base;
+    if(base==='창체'){const li=lines.findIndex(([x,y])=>a>=x&&a<=y+1);const ln=li>=0?t.slice(lines[li][0],lines[li][1]):s;ar='창체·'+lineSub(ln||s)}
+    else if(base==='교과'){const before=t.slice(0,a);const hits=[...before.matchAll(/(?:^|\n)\s*([가-힣A-Za-z0-9()·]{2,14})\s*[:：]/g)];const m=hits.length?hits[hits.length-1][1]:'';const nm=m?normSubjName(m):'';if(nm&&SUBJECTS.includes(nm))ar=nm}
+    out.push({a,b,s,area:ar});
+  });
+  return out;
+}
+
+/* ---- 유사문장·반복·문구 쏠림 전수 대조 (전부 브라우저 안) ---- */
+function bkNormSim(s){return String(s||'').replace(/[^가-힣A-Za-z0-9]/g,'')}
+function bkGrams(str,n){const out=[];for(let i=0;i+n<=str.length;i++)out.push(str.slice(i,i+n));return out}
+function bkJ(a,b){if(!a.size||!b.size)return 0;let small=a,big=b;if(a.size>b.size){small=b;big=a}let c=0;small.forEach(x=>{if(big.has(x))c++});return c/(a.size+b.size-c)}
+function bkSimAvg(a,b){return (bkJ(a.g2,b.g2)+bkJ(a.g3,b.g3))/2}
+function bkDeepScan(items){
+  const D={sentCount:0,students:0,sameGroups:[],simPairs:[],within:[],phrases:[],ev:{},th:0.7};
+  const byStu=new Set();const sents=[];
+  items.forEach((it,ii)=>{const uid=it._uid||(it._uid=bkUid(it));const stu=it._stu||(it._stu=bkStu(it));byStu.add(stu);
+    bkSentenceList(it).forEach(sn=>{const norm=bkNormSim(sn.s);if(norm.length<12)return;
+      sents.push({ii,uid,stu,who:bkWho(it),cls:it.cls||'',area:sn.area,s:sn.s,norm,a:sn.a,b:sn.b,it});});
+  });
+  D.sentCount=sents.length;D.students=byStu.size;
+  if(sents.length<2)return D;
+  sents.forEach(x=>{x.g2=new Set(bkGrams(x.norm,2));x.g3=new Set(bkGrams(x.norm,3))});
+  const evAdd=(uid,norm,e)=>{const k=uid+'|'+norm;(D.ev[k]=D.ev[k]||[]).push(e)};
+  /* 1) 완전 동일 문장(학생이 다름) */
+  const byN=new Map();sents.forEach((x,i)=>{let a=byN.get(x.norm);if(!a){a=[];byN.set(x.norm,a)}a.push(i)});
+  const sameSet=new Set();
+  byN.forEach((ids,norm)=>{
+    if(ids.length<2)return;const seenU=new Set();const members=[];
+    ids.forEach(i=>{const x=sents[i];if(seenU.has(x.stu))return;seenU.add(x.stu);members.push(x)});
+    if(members.length<2)return;sameSet.add(norm);
+    const mem=members.map(x=>({uid:x.uid,stu:x.stu,who:x.who,area:x.area,s:x.s}));
+    D.sameGroups.push({norm,s:members[0].s,members:mem});
+    ids.forEach(i=>{const x=sents[i];const others=mem.filter(o=>o.stu!==x.stu);
+      if(others.length&&!D.ev[x.uid+'|'+norm])evAdd(x.uid,norm,{kind:'same',pct:100,others:others.map(o=>o.who+' · '+o.area)});
+      else if(others.length)evAdd(x.uid,norm,{kind:'same',pct:100,others:others.map(o=>o.who+' · '+o.area)});});
+  });
+  /* 2) 70%↑ 유사 쌍(학생이 다름) — 3글자 묶음 역색인으로 후보를 추린 뒤 정확히 계산 */
+  {const idx=new Map();sents.forEach((x,i)=>{x.g3.forEach(g=>{const a=idx.get(g);if(a)a.push(i);else idx.set(g,[i])})});
+   const cnt=new Map();
+   sents.forEach((x,i)=>{
+     const gs=[...x.g3].map(g=>[g,(idx.get(g)||[]).length]).filter(q=>q[1]>1&&q[1]<=80).sort((p,q)=>p[1]-q[1]).slice(0,20);
+     gs.forEach(q=>{const post=idx.get(q[0]);for(const j of post){if(j<=i)continue;if(sents[j].stu===x.stu)continue;const k=i*100000+j;cnt.set(k,(cnt.get(k)||0)+1)}});
+   });
+   const sims=[];
+   cnt.forEach((c,k)=>{
+     const i=Math.floor(k/100000),j=k%100000;const A=sents[i],B=sents[j];
+     if(A.stu===B.stu)return;if(A.norm===B.norm&&sameSet.has(A.norm))return;
+     const a3=A.g3.size,b3=B.g3.size;if(c<0.2*(a3+b3))return;
+     const avg=bkSimAvg(A,B);if(avg<0.7)return;
+     sims.push({i,j,pct:Math.round(avg*1000)/10});
+   });
+   sims.sort((a,b)=>b.pct-a.pct);
+   sims.forEach(({i,j,pct})=>{const A=sents[i],B=sents[j];
+     D.simPairs.push({pct,a:{uid:A.uid,who:A.who,area:A.area,s:A.s},b:{uid:B.uid,who:B.who,area:B.area,s:B.s}});
+     evAdd(A.uid,A.norm,{kind:'sim',pct,others:[B.who+' · '+B.area]});evAdd(B.uid,B.norm,{kind:'sim',pct,others:[A.who+' · '+A.area]});});
+  }
+  /* 3) 한 학생 안 다른 영역(과목·창체·행발) 반복 */
+  {const grp=new Map();sents.forEach((x,i)=>{const a=grp.get(x.stu);if(a)a.push(i);else grp.set(x.stu,[i])});
+   grp.forEach(ids=>{for(let p=0;p<ids.length;p++)for(let q=p+1;q<ids.length;q++){const A=sents[ids[p]],B=sents[ids[q]];if(A.area===B.area||A.uid===B.uid)continue;
+     let pct;if(A.norm===B.norm)pct=100;else{const avg=bkSimAvg(A,B);if(avg<0.7)continue;pct=Math.round(avg*1000)/10}
+     D.within.push({pct,stu:A.stu,who:A.who,a:{uid:A.uid,area:A.area,s:A.s},b:{uid:B.uid,area:B.area,s:B.s}});
+     evAdd(A.uid,A.norm,{kind:'within',pct,others:[B.area]});evAdd(B.uid,B.norm,{kind:'within',pct,others:[A.area]});
+   }});
+  }
+  /* 4) 문구 쏠림 — 2~3어절 묶음이 3명 이상 */
+  {const pm=new Map();
+   sents.forEach(x=>{const toks=x.s.replace(/[.,!?…"'“”‘’()\[\]~·:;]/g,' ').split(/\s+/).filter(Boolean);
+     const seen=new Set();
+     for(const n of [2,3])for(let i=0;i+n<=toks.length;i++){const ph=toks.slice(i,i+n).join(' ');if(seen.has(ph))continue;seen.add(ph);
+       if(ph.replace(/\s/g,'').length<6)continue;
+       let o=pm.get(ph);if(!o){o=new Map();pm.set(ph,o)}
+       if(!o.has(x.stu))o.set(x.stu,{uid:x.uid,stu:x.stu,who:x.who,area:x.area,s:x.s,norm:x.norm})}
+   });
+   let list=[];pm.forEach((o,ph)=>{if(o.size<3)return;const members=[...o.values()];
+     if(new Set(members.map(m=>m.norm)).size===1)return;   /* 학생들이 같은 문장을 통째로 쓴 것은 '같은 문장'에서 따로 잡음 */
+     list.push({phrase:ph,students:o.size,members})});
+   list.sort((a,b)=>b.students-a.students||b.phrase.length-a.phrase.length||a.phrase.localeCompare(b.phrase,'ko'));
+   const kept=[];
+   for(const it of list){const set=it.members.map(m=>m.stu).sort().join(',');
+     if(kept.some(k=>k._set===set))continue;
+     it._set=set;kept.push(it);if(kept.length>=40)break}
+   D.phrases=kept.map(o=>({phrase:o.phrase,students:o.students,members:o.members.map(m=>({uid:m.uid,who:m.who,area:m.area,s:m.s}))}));
+   D.phrases.forEach(ph=>ph.members.forEach(m=>evAdd(m.uid,bkNormSim(m.s),{kind:'phrase',phrase:ph.phrase,students:ph.students,others:ph.members.filter(o=>o.uid!==m.uid).map(o=>o.who).slice(0,4)})));
+  }
+  D.simTotal=D.simPairs.length;D.withinTotal=D.within.length;
+  D.simPairs=D.simPairs.slice(0,300);D.within=D.within.slice(0,300);
+  return D;
+}
+function bkDeepHTML(){
+  const D=bkDeep;if(!D)return '';
+  const sameStu=D.sameGroups.reduce((n,g)=>n+g.members.length,0);const simN=D.simTotal!=null?D.simTotal:D.simPairs.length,withinN=D.withinTotal!=null?D.withinTotal:D.within.length;
+  const tile=(n,l,s)=>`<a href="#bkDeepCard" class="${n?'n':'z'}"><b>${n}</b>${esc(l)}<small>${esc(s||'')}</small></a>`;
+  const lim=(arr,n)=>arr.length>n?arr.slice(0,n):arr;
+  const more=(arr,n)=>arr.length>n?`<p class="note">표에는 ${n}건까지 적었어요 (전체 ${arr.length}건)</p>`:'';
+  let h=`<div class="card" id="bkDeepCard"><h3>🔎 유사문장 · 반복 · 문구 쏠림 전수 대조 <span class="note">문장 ${D.sentCount}개 · 학생 ${D.students}명 · 문자 2~3글자 묶음 Jaccard 평균 · 브라우저 안에서만 계산</span></h3>
+   <div class="bksum">${tile(D.sameGroups.length,'같은 문장(복붙 100%)','학생 '+sameStu+'명 · 다른 학생끼리')}${tile(simN,'유사문장(70%↑)','다른 반 포함 학생 간')}${tile(withinN,'한 학생 영역 반복','과목·창체·행발 사이 70%↑')}${tile(D.phrases.length,'문구 쏠림','3명 이상 같은 표현')}</div>`;
+  h+=`<h4 class="bkh">📌 같은 문장을 그대로 쓴 학생 (100%)</h4>`;
+  if(!D.sameGroups.length)h+=`<p class="note">없어요.</p>`;
+  else h+=`<table class="bkt bkdt"><colgroup><col style="width:36%"><col></colgroup><thead><tr><th>학생 (반·번호·영역)</th><th>똑같은 문장</th></tr></thead><tbody>${lim(D.sameGroups,30).map(g=>`<tr><td>${g.members.map(m=>`<span class="bkwho">${esc(m.who)} <i>${esc(m.area)}</i></span>`).join('')}</td><td>${esc(g.s)}</td></tr>`).join('')}</tbody></table>`+more(D.sameGroups,30);
+  h+=`<h4 class="bkh">🔁 비슷한 문장 (70% 이상 · 다른 학생)</h4>`;
+  if(!D.simPairs.length)h+=`<p class="note">없어요.</p>`;
+  else h+=`<table class="bkt bkdt"><colgroup><col style="width:44%"><col style="width:44%"><col style="width:12%"></colgroup><thead><tr><th>A 학생 · 문장</th><th>B 학생 · 문장</th><th>겹침</th></tr></thead><tbody>${lim(D.simPairs,40).map(p=>`<tr><td><span class="bkwho">${esc(p.a.who)} <i>${esc(p.a.area)}</i></span><div>${esc(p.a.s)}</div></td><td><span class="bkwho">${esc(p.b.who)} <i>${esc(p.b.area)}</i></span><div>${esc(p.b.s)}</div></td><td><span class="bkb similar">${p.pct}%</span></td></tr>`).join('')}</tbody></table>`+more({length:simN},40);
+  h+=`<h4 class="bkh">♻️ 한 학생 안에서 영역이 다른 반복 문장</h4>`;
+  if(!D.within.length)h+=`<p class="note">없어요.</p>`;
+  else h+=`<table class="bkt bkdt"><colgroup><col style="width:12%"><col style="width:38%"><col style="width:38%"><col style="width:12%"></colgroup><thead><tr><th>학생</th><th>영역 A · 문장</th><th>영역 B · 문장</th><th>겹침</th></tr></thead><tbody>${lim(D.within,40).map(w=>`<tr><td><b>${esc(w.who)}</b></td><td><span class="bkwho"><i>${esc(w.a.area)}</i></span><div>${esc(w.a.s)}</div></td><td><span class="bkwho"><i>${esc(w.b.area)}</i></span><div>${esc(w.b.s)}</div></td><td><span class="bkb similar">${w.pct}%</span></td></tr>`).join('')}</tbody></table>`+more({length:withinN},40);
+  h+=`<h4 class="bkh">🗣️ 문구 쏠림 (3명 이상 같은 표현)</h4>`;
+  if(!D.phrases.length)h+=`<p class="note">없어요.</p>`;
+  else h+=`<table class="bkt bkdt"><colgroup><col style="width:24%"><col style="width:10%"><col></colgroup><thead><tr><th>같은 표현</th><th>쓴 학생</th><th>학생 (반·번호·영역) · 예시</th></tr></thead><tbody>${D.phrases.map(p=>`<tr><td><b>${esc(p.phrase)}</b></td><td><span class="bkb similar">${p.students}명</span></td><td>${p.members.slice(0,8).map(m=>`<span class="bkwho">${esc(m.who)} <i>${esc(m.area)}</i></span>`).join('')}${p.members.length>8?` 외 ${p.members.length-8}명`:''}<div class="note">${esc(p.members[0].s)}</div></td></tr>`).join('')}</tbody></table>`;
+  h+=`<p class="note" style="margin-top:8px">💡 이 결과는 「점검용 엑셀」의 점검 종류·상세 사유 칸에도 그대로 들어가요. 100% 같거나 70% 이상 겹치는 문장은 표현·활동을 학생마다 다르게 다시 써 보세요.</p></div>`;
+  return h;
+}
+
+/* ---- 점검용 엑셀 행 만들기 + 최소 OOXML(.xlsx) 생성기 ---- */
+function bkBucket(id,sev){
+  if(['dup','sim','sim70','selfdup','rep','dupsay','chingu','tpl','endrep','overuse','expect2','trigram','levelmix','expect','within','phrase'].includes(id))return 'similar';
+  if(['ban','end','bullet','max','rowshift','miss','attend','title','yorg','sv','nobasis','lvmis'].includes(id)||sev===1)return 'severe';
+  return 'spell';
+}
+function bkKindName(id){const r=RULES.find(x=>x.id===id);
+  if(id==='within')return '반복문장(같은 학생)';if(id==='phrase')return '문구 쏠림(3명↑)';
+  if(id==='sim70'||id==='sim')return '유사문장';if(id==='dup')return '같은 문장(복붙)';if(id==='selfdup')return '한 칸 안 같은 문장';
+  return (r&&r.label)||id}
+function bkSentFor(it,x){
+  const t=String(it.text||'');const sr=sentenceRanges(t);
+  if(x.s===0&&x.e===0)return (sr.length===1?t.slice(sr[0][0],sr[0][1]):t).trim();
+  const hit=sr.find(([a,b])=>x.s>=a&&x.s<b)||sr.find(([a,b])=>x.s===b)||sr.find(([a,b])=>b>x.s&&a<x.e);
+  if(hit)return t.slice(hit[0],hit[1]).trim();
+  return (t.trim().slice(Math.max(0,x.s-12),Math.min(t.length,x.e+12))||t.trim()).trim();
+}
+function bkRowArea(it,sent){try{const f=bkSentenceList(it).find(z=>z.s===sent||bkNormSim(z.s)===bkNormSim(sent));if(f)return f.area}catch(e){}return bkAreaName(it)}
+function bkChkRows(){
+  const map=new Map();const simKeys=new Set();
+  const SIMK=['같은 문장(복붙)','유사문장','반복문장(같은 학생)'];
+  const bxClean=x=>String(x||'').replace(/명지초\s*/g,'').replace(/\(\s*\)/g,'').trim();
+  const add=(it,sent,bucket,kind,reason,area)=>{
+    sent=String(sent||'').trim();if(!sent)return;
+    kind=bxClean(kind);reason=bxClean(reason);
+    const uid=it._uid||(it._uid=bkUid(it));const k=uid+'|'+bkNormSim(sent)+'|'+bucket;
+    let r=map.get(k);
+    if(!r){r={uid,it,cls:it.cls||'',no:bkNoOf(it),area:area||bkAreaName(it),sentence:sent,bucket,kinds:[],reasons:[]};map.set(k,r)}
+    if(kind&&!r.kinds.includes(kind))r.kinds.push(kind);
+    if(kind&&SIMK.includes(kind))simKeys.add(uid+'|'+bkNormSim(sent));
+    if(reason&&!r.reasons.includes(reason))r.reasons.push(reason);
+  };
+  bkItems.forEach(it=>{
+    const uid=it._uid||(it._uid=bkUid(it));
+    (it.issues||[]).forEach(x=>{
+      const sent=bkSentFor(it,x);const bucket=bkBucket(x.id,x.sev);let kind=bkKindName(x.id);let reason=bkMsg(x);
+      if(x.id==='dup'||x.id==='sim'){const ev=(bkDeep&&bkDeep.ev&&bkDeep.ev[uid+'|'+bkNormSim(sent)])||[];
+        const e=ev.find(z=>z.kind==='same')||ev.find(z=>z.kind==='sim');
+        const ew=(x.id==='dup')?ev.find(z=>z.kind==='within'):null;
+        if(e){kind=e.kind==='same'?'같은 문장(복붙)':'유사문장';
+          reason=e.kind==='same'?`같은 문장을 그대로 쓴 학생: ${e.others.slice(0,3).join(', ')}${e.others.length>3?' 외 '+(e.others.length-3)+'명':''} (100%)`:`${e.others.slice(0,3).join(', ')} 문장과 ${e.pct}% 겹침 — 2~3글자 묶음 Jaccard`}
+        else if(ew){kind='반복문장(같은 학생)';reason=`같은 학생의 ${ew.others.join('·')} 문장과 100% 같음`}}
+      add(it,sent,bucket,kind,reason,bkRowArea(it,sent));
+    });
+  });
+  const D=bkDeep;const hasRow=(uid,sent)=>simKeys.has(uid+'|'+bkNormSim(sent));
+  if(D){
+    D.sameGroups.forEach(g=>g.members.forEach(m=>{if(hasRow(m.uid,m.s))return;const it=bkItems.find(x=>x._uid===m.uid);if(!it)return;
+      const others=g.members.filter(o=>o.stu!==m.stu);
+      add(it,m.s,'similar','같은 문장(복붙)',`같은 문장을 그대로 쓴 학생: ${others.map(o=>o.who+' · '+o.area).slice(0,3).join(', ')}${others.length>3?' 외 '+(others.length-3)+'명':''} (100%)`,m.area)}));
+    D.simPairs.forEach(p=>{const ita=bkItems.find(x=>x._uid===p.a.uid),itb=bkItems.find(x=>x._uid===p.b.uid);
+      if(ita&&!hasRow(p.a.uid,p.a.s))add(ita,p.a.s,'similar','유사문장',`${p.b.who} · ${p.b.area} 문장과 ${p.pct}% 겹침 — 2~3글자 묶음 Jaccard`,p.a.area);
+      if(itb&&!hasRow(p.b.uid,p.b.s))add(itb,p.b.s,'similar','유사문장',`${p.a.who} · ${p.a.area} 문장과 ${p.pct}% 겹침 — 2~3글자 묶음 Jaccard`,p.b.area);});
+    D.within.forEach(w=>{[['a','b'],['b','a']].forEach(pair=>{const A=w[pair[0]],B=w[pair[1]];const it=bkItems.find(x=>x._uid===A.uid);if(!it)return;if(hasRow(A.uid,A.s))return;
+        add(it,A.s,'similar','반복문장(같은 학생)',`같은 학생의 ${B.area} 문장과 ${w.pct===100?'100% 같음':w.pct+'% 겹침'}`,A.area)});});
+    D.phrases.forEach(ph=>ph.members.forEach(m=>{if(hasRow(m.uid,m.s))return;const it=bkItems.find(x=>x._uid===m.uid);if(!it)return;
+      const others=ph.members.filter(o=>o.who!==m.who||o.area!==m.area).map(o=>o.who);
+      add(it,m.s,'similar','문구 쏠림(3명↑)',`"${ph.phrase}" — ${ph.students}명이 같은 표현 (${others.slice(0,4).join(', ')}${others.length>4?' 외 '+(others.length-4)+'명':''})`,m.area)}));
+  }
+  return [...map.values()];
+}
+function bkSortRows(rows){
+  const ord={severe:0,similar:1,spell:2};
+  const cn=c=>{const m=String(c||'').match(/\d+/);return m?+m[0]:999};
+  return rows.slice().sort((a,b)=>cn(a.cls)-cn(b.cls)||String(a.cls||'').localeCompare(String(b.cls||''),'ko')||((+a.no||999)-(+b.no||999))||String(a.area||'').localeCompare(String(b.area||''),'ko')||ord[a.bucket]-ord[b.bucket]);
+}
+const BK_CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0}return t})();
+function bkCrc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=BK_CRC_T[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function bkZip(files){
+  const enc=new TextEncoder();const parts=[];const cds=[];let off=0;const now=new Date();
+  const dt=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();const tm=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
+  files.forEach(f=>{const nm=enc.encode(f.name);const data=typeof f.data==='string'?enc.encode(f.data):f.data;const crc=bkCrc32(data);
+    const lh=new Uint8Array(30+nm.length);const lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);
+    lv.setUint16(10,tm,true);lv.setUint16(12,dt,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
+    lv.setUint16(26,nm.length,true);lv.setUint16(28,0,true);lh.set(nm,30);
+    parts.push(lh,data);
+    const ch=new Uint8Array(46+nm.length);const cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);
+    cv.setUint16(12,tm,true);cv.setUint16(14,dt,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+    cv.setUint16(28,nm.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,off,true);
+    ch.set(nm,46);cds.push(ch);off+=lh.length+data.length;
+  });
+  const cdSize=cds.reduce((a,b)=>a+b.length,0);const end=new Uint8Array(22);const ev=new DataView(end.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,cdSize,true);ev.setUint32(16,off,true);
+  const all=parts.concat(cds,[end]);let total=0;all.forEach(x=>total+=x.length);const out=new Uint8Array(total);let p=0;all.forEach(x=>{out.set(x,p);p+=x.length});return out;
+}
+function bxEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}
+function bkColL(n){let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+function bkCellXml(r,c,v,st,isNum){
+  const ref=bkColL(c)+r;
+  if(v==null||v==='')return `<c r="${ref}" s="${st||0}"/>`;
+  if(isNum&&typeof v==='number'&&isFinite(v))return `<c r="${ref}" s="${st||0}"><v>${v}</v></c>`;
+  return `<c r="${ref}" s="${st||0}" t="inlineStr"><is><t xml:space="preserve">${bxEsc(v)}</t></is></c>`;
+}
+function bkStylesXml(){
+  const xf=(a)=>`<xf numFmtId="0" fontId="${a.f||0}" fillId="${a.fill||0}" borderId="${a.b||0}" xfId="0"${a.font?' applyFont="1"':''}${a.fill?' applyFill="1"':''}${a.b?' applyBorder="1"':''}${a.al?' applyAlignment="1"':''}>${a.al||''}</xf>`;
+  const AL_WRAP='<alignment vertical="top" wrapText="1"/>',AL_CEN='<alignment horizontal="center" vertical="center"/>',AL_TOP='<alignment horizontal="center" vertical="top"/>',AL_HWRAP='<alignment horizontal="center" vertical="center" wrapText="1"/>';
+  const xfs=[xf({}),xf({f:1,fill:2,b:1,font:1,al:AL_HWRAP}),xf({fill:3,b:1,al:AL_WRAP}),xf({fill:4,b:1,al:AL_WRAP}),xf({fill:5,b:1,al:AL_WRAP}),
+    xf({b:1,al:AL_CEN}),xf({f:2,font:1}),xf({f:1,fill:2,b:1,font:1,al:AL_WRAP}),xf({b:1,al:AL_WRAP}),xf({b:1,al:AL_TOP}),xf({fill:6,b:1,al:AL_CEN}),
+    xf({fill:3,b:1,al:AL_TOP}),xf({fill:4,b:1,al:AL_TOP}),xf({fill:5,b:1,al:AL_TOP})];
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="3"><font><sz val="10"/><name val="맑은 고딕"/><family val="3"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/><family val="3"/></font><font><b/><sz val="14"/><name val="맑은 고딕"/><family val="3"/></font></fonts>
+<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF7"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFDE2E1"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF4C6"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3EFFF"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF6E9"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC9D3E0"/></left><right style="thin"><color rgb="FFC9D3E0"/></right><top style="thin"><color rgb="FFC9D3E0"/></top><bottom style="thin"><color rgb="FFC9D3E0"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+}
+function bkBuildSheet1Xml(rows){
+  const head=['반','번호','영역(과목)','문장','점검 종류','상세 사유','글자 수','바이트','[확인]','메모'];
+  const catSt={severe:2,similar:3,spell:4},catStC={severe:11,similar:12,spell:13};
+  let xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  xml+='<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  xml+='<sheetViews><sheetView workbookViewId="0" tabSelected="1"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>';
+  xml+='<sheetFormatPr defaultRowHeight="16"/>';
+  xml+='<cols><col min="1" max="1" width="7" customWidth="1"/><col min="2" max="2" width="6" customWidth="1"/><col min="3" max="3" width="13" customWidth="1"/><col min="4" max="4" width="58" customWidth="1"/><col min="5" max="5" width="17" customWidth="1"/><col min="6" max="6" width="42" customWidth="1"/><col min="7" max="7" width="8" customWidth="1"/><col min="8" max="8" width="8" customWidth="1"/><col min="9" max="9" width="13" customWidth="1"/><col min="10" max="10" width="24" customWidth="1"/></cols>';
+  xml+='<sheetData>';
+  xml+='<row r="1" ht="24" customHeight="1">'+head.map((h,i)=>bkCellXml(1,i+1,h,1,false)).join('')+'</row>';
+  const last=1+rows.length;
+  rows.forEach((r,idx)=>{
+    const rn=idx+2;const st=catSt[r.bucket]||8,stc=catStC[r.bucket]||9;
+    const state=(bkState[r.uid]&&bkState[r.uid].st)||'';const memo=(bkState[r.uid]&&bkState[r.uid].memo)||'';
+    const txt=r.sentence||'';const reasons=r.reasons.join(' / ');const kinds=r.kinds.join(' · ');
+    const lines=Math.max(Math.ceil([...txt].length/28),Math.ceil([...reasons].length/20),Math.ceil([...kinds].length/8),1);
+    const ht=Math.min(170,Math.max(18,lines*15+4));
+    const cells=[
+      bkCellXml(rn,1,r.cls||'',st,false),
+      bkCellXml(rn,2,r.no===''||r.no==null?'':r.no,stc,true),
+      bkCellXml(rn,3,r.area||'',st,false),
+      bkCellXml(rn,4,txt,st,false),
+      bkCellXml(rn,5,kinds,st,false),
+      bkCellXml(rn,6,reasons,st,false),
+      bkCellXml(rn,7,[...txt].length,stc,true),
+      bkCellXml(rn,8,nbytes(txt),stc,true),
+      bkCellXml(rn,9,state,10,false),
+      bkCellXml(rn,10,memo,8,false)
+    ];
+    xml+=`<row r="${rn}" ht="${ht}" customHeight="1">`+cells.join('')+'</row>';
+  });
+  xml+='</sheetData>';
+  xml+=`<autoFilter ref="A1:J${last}"/>`;
+  if(rows.length)xml+=`<dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="확인" error="고침 / 그대로 둠 / 논의 필요 중에서 고르세요." sqref="I2:I${last}"><formula1>"고침,그대로 둠,논의 필요"</formula1></dataValidation></dataValidations>`;
+  xml+='<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>';
+  xml+='</worksheet>';
+  return xml;
+}
+function bkBuildSheet2Xml(rows,meta){
+  const cnt={severe:0,similar:0,spell:0};rows.forEach(r=>{cnt[r.bucket]=(cnt[r.bucket]||0)+1});
+  const clsList=(meta&&meta.classes&&meta.classes.length)?meta.classes:[...new Set(rows.map(r=>r.cls).filter(Boolean))];
+  const L=[];
+  const push=(cells,ht)=>{L.push({cells:cells||[],ht:ht||0})};
+  push([{v:'생기부 최종 점검용 엑셀 — 사용 안내',st:6}],26);
+  push([]);
+  push([{v:'점검 요약',st:7},{v:'',st:7}],20);
+  push([{v:'생성',st:8},{v:`${bkDateStr()} · 학기말 성적처리 도우미 ${APP_VER}`,st:8}]);
+  push([{v:'대상',st:8},{v:`학생 ${meta.students||0}명 · 글 ${meta.items||0}개 · 문장 ${meta.sentCount||0}개`,st:8}]);
+  push([{v:'반',st:8},{v:clsList.length?clsList.join(', '):'반 정보 없음(파일·시트에 반 표시가 없어 빈칸)',st:8}]);
+  push([{v:'지적',st:8},{v:`총 ${rows.length}곳 — 심각 ${cnt.severe||0} · 유사·반복 ${cnt.similar||0} · 맞춤법·표현 ${cnt.spell||0}`,st:8}]);
+  push([{v:'이름',st:8},{v:'학생 이름·학교명 칸은 들어 있지 않아요. 반·번호·영역(과목)만 있습니다.',st:8}]);
+  push([{v:'처리',st:8},{v:'이 파일은 브라우저 안에서만 만들어졌고, 서버·외부 AI로 보내지 않았어요.',st:8}]);
+  push([]);
+  push([{v:'색상 안내 (점검 종류)',st:7},{v:'',st:7}],20);
+  push([{v:'심각',st:2},{v:'기재 금지·명사형 종결·바이트 초과·줄 밀림 등 — 꼭 고쳐야 할 것 (연빨강)',st:8}]);
+  push([{v:'유사·반복',st:3},{v:'다른 학생과 같은/비슷한 문장(70%↑), 한 칸·한 학생 영역 반복, 문구 쏠림(3명↑) (연노랑)',st:8}]);
+  push([{v:'맞춤법·표현',st:4},{v:'맞춤법·띄어쓰기·조사·문장 길이·과한 칭찬·AI 말투 등 (연파랑)',st:8}]);
+  push([]);
+  push([{v:'동료 선생님께 받은 뒤',st:7},{v:'',st:7}],20);
+  push([{v:'1',st:9},{v:'점검결과 시트에서 색이 칠해진 문장을 봅니다.',st:8}]);
+  push([{v:'2',st:9},{v:'[확인] 칸의 화살표를 눌러 고침 / 그대로 둠 / 논의 필요 중에서 고릅니다.',st:8}]);
+  push([{v:'3',st:9},{v:'메모 칸에 의견을 적습니다.',st:8}]);
+  push([{v:'4',st:9},{v:'저장해 돌려주면 담당 선생님이 모아 반영합니다.',st:8}]);
+  push([]);
+  push([{v:'참고',st:8},{v:'점검기는 도우미예요. 2026학년도 기재요령과 학교 점검표를 함께 놓고 마지막에 눈으로 한 번 더 확인해 주세요.',st:8}]);
+  push([{v:'참고',st:8},{v:'진로·행발 바이트 한도가 2026학년도 기준으로 줄었다는 안내가 있으나 공식 기재요령으로 확인하기 전에는 단정하지 않았어요. 앱의 나이스 바이트 계산 기준을 따릅니다.',st:8}]);
+  let xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  xml+='<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+  xml+='<sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="16"/>';
+  xml+='<cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="96" customWidth="1"/></cols><sheetData>';
+  L.forEach((row,i)=>{const rn=i+1;if(!row.cells.length){xml+=`<row r="${rn}"/>`;return}
+    const lines=Math.max(1,...row.cells.map(c=>Math.ceil([...String(c.v||'')].length/48)));
+    const ht=row.ht||Math.max(16,lines*15+3);
+    xml+=`<row r="${rn}" ht="${ht}" customHeight="1">`+row.cells.map((c,j)=>bkCellXml(rn,j+1,c.v,c.st||8,false)).join('')+'</row>'});
+  xml+='</sheetData><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/></worksheet>';
+  return xml;
+}
+function bkBuildXlsx(rows,meta){
+  const CT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  const RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const WB='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="점검결과" sheetId="1" r:id="rId1"/><sheet name="안내" sheetId="2" r:id="rId2"/></sheets></workbook>';
+  const WBRELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  const files=[
+    {name:'[Content_Types].xml',data:CT},{name:'_rels/.rels',data:RELS},{name:'xl/workbook.xml',data:WB},
+    {name:'xl/_rels/workbook.xml.rels',data:WBRELS},{name:'xl/styles.xml',data:bkStylesXml()},
+    {name:'xl/worksheets/sheet1.xml',data:bkBuildSheet1Xml(rows)},{name:'xl/worksheets/sheet2.xml',data:bkBuildSheet2Xml(rows,meta||{})}
+  ];
+  const u8=bkZip(files);
+  return new Blob([u8],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+async function bkChkXlsx(){
+  if(!bkItems.length){toast('먼저 일괄 점검을 해 주세요');return}
+  const rows=bkSortRows(bkChkRows());
+  const meta={students:bkDeep?bkDeep.students:0,sentCount:bkDeep?bkDeep.sentCount:0,items:bkItems.length,classes:[...new Set(bkItems.map(x=>x.cls).filter(Boolean))]};
+  await saveFile(`생기부_점검용_${bkDateStr()}.xlsx`,bkBuildXlsx(rows,meta));
+  toast(`점검용 엑셀을 저장했어요 — 지적 ${rows.length}곳 · 학생 이름 칸 없음`);
+}
+
 /* 파일 → 번호·영역·글 (익명화 후) */
 function bkFromAoA(aoa){
   const items=itemsFromAoA(aoa).map((it,i)=>({id:it.id,label:it.label||'',text:it.text,key:'bk|'+i}));
@@ -5659,7 +6130,7 @@ function bkCheckBlock(b,grade){
   if(spec&&absentTotal>0&&mi===0&&gi===0){const days=specDays();if(days&&days!==absentTotal)issues.push({id:'attendref',sev:3,msg:`출결 특기사항 ${days}일 ≠ 결석 ${absentTotal}일 — 질병 결석 사유는 의무 기재가 아니며 장기결석 등 학교 기준 확인(참고)`})}
   return {no:b.no,issues};
 }
-function bkRowCheckAoA(aoa){
+function bkRowCheckAoA(aoa,cls){
   const rows=(aoa||[]).map(r=>(r||[]).map(v=>v==null?'':String(v).trim()));
   let cols=null,cur=null,grade='';const blocks=[];
   rows.forEach((row,ri)=>{
@@ -5672,7 +6143,7 @@ function bkRowCheckAoA(aoa){
     add(cols.subj,'subj');add(cols.cce,'cce');add(cols.beh,'beh');
     if(cols.att)Object.entries(cols.att).forEach(([lab,c])=>{const v=(row[c]||'').trim();if(!v)return;if(lab==='특기사항')cur.attSpec=cur.attSpec||v;else if(cur.attVals[lab]==null)cur.attVals[lab]=v});
   });
-  return blocks.map(b=>bkCheckBlock(b,grade));
+  return blocks.map(b=>Object.assign(bkCheckBlock(b,grade),{cls:cls||''}));
 }
 function bkRowResHTML(list){
   const R=list||bkRowRes;if(!R||!R.length)return '';
@@ -5682,7 +6153,7 @@ function bkRowResHTML(list){
   const bad=R.filter(x=>hard(x).length).length,any=R.filter(x=>x.issues.length).length;
   const line=q=>isRef(q)?`<div class="iss"><span class="sev s3">학교 기준 확인(참고)</span> ${esc((q.days?`미인정 결석 ${q.days}일 · `:'')+q.msg)}</div>`:`<div class="iss"><span class="sev s${q.sev||(q.id==='attend'||q.id==='miss'?1:2)}">${q.id==='attend'?'출결':'빈칸'}</span> ${esc(q.msg)}</div>`;
   return `<div class="card" id="bkRowChk"><h3>필수 칸·출결 점검 <span class="note">${esc(gradeNow()==='3'?'3학년 교과 10개':'6학년 교과 11개')} · 창체 3영역 · 행발 · 출결 특기사항(기타결석 필수·미인정은 참고)</span></h3>
-    ${any?`${bad?'':'<div class="alert info">✓ 필수 칸과 기타결석 출결 점검에서 걸린 곳이 없어요. 아래 참고 안내(미인정 결석 등)를 학교 기준으로 확인해 주세요.</div>'}<table class="bkt"><colgroup><col style="width:64px"><col></colgroup><thead><tr><th>번호</th><th>점검 결과</th></tr></thead><tbody>${R.map(x=>{const h=hard(x),r=refs(x);return `<tr><td class="no">${x.no}번</td><td>${h.length?h.map(line).join(''):'<span class="note" style="color:var(--ok)">✓ 빠짐없음</span>'}${r.map(line).join('')}</td></tr>`}).join('')}</tbody></table>`:'<div class="alert ok">✓ 필수 칸·출결 점검에서 걸린 곳이 없어요</div>'}</div>`;
+    ${any?`${bad?'':'<div class="alert info">✓ 필수 칸과 기타결석 출결 점검에서 걸린 곳이 없어요. 아래 참고 안내(미인정 결석 등)를 학교 기준으로 확인해 주세요.</div>'}<table class="bkt"><colgroup><col style="width:64px"><col></colgroup><thead><tr><th>번호</th><th>점검 결과</th></tr></thead><tbody>${R.map(x=>{const h=hard(x),r=refs(x);return `<tr><td class="no">${x.cls?esc(x.cls)+" ":""}${x.no}번</td><td>${h.length?h.map(line).join(''):'<span class="note" style="color:var(--ok)">✓ 빠짐없음</span>'}${r.map(line).join('')}</td></tr>`}).join('')}</tbody></table>`:'<div class="alert ok">✓ 필수 칸·출결 점검에서 걸린 곳이 없어요</div>'}</div>`;
 }
 
 async function bkRun(items){
@@ -5690,13 +6161,17 @@ async function bkRun(items){
   if(!items||!items.length){
     const t=($('#bkPaste')||{}).value||'';
     if(!t.trim()){toast('생기부 엑셀을 올리거나 글을 붙여넣어 주세요');return}
-    items=itemsFromPaste(t).map((it,i)=>({id:it.id,label:'',text:it.text,key:'bk|p'+i}));bkRowRes=[];
+    items=itemsFromPaste(t).map((it,i)=>{const o={id:it.id,label:'',text:it.text,key:'bk|p'+i};o._uid=bkUid(o);return o});
+    bkItems=[];bkRowRes=[];bkSeen={};
     bkAnon={counts:{},tags:['⌨️ 붙여넣은 글 '+items.length+'개 (이름 없음)']};
     $('#bkAnon').innerHTML=bkAnon.tags.map(t=>`<span>${esc(t)}</span>`).join('');
+    bkItems=items;
   }
   const sel=($('#bkArea')||{}).value||'auto';
-  items.forEach(it=>bkShape(it,sel));
-  bkItems=checkAll(items,bkOpt());bkFix={};bkAI={};
+  bkItems.forEach(it=>{bkShape(it,sel);if(!it._uid)it._uid=bkUid(it)});
+  bkFix={};bkAI={};
+  bkItems=checkAll(bkItems,bkOpt());
+  try{bkDeep=bkDeepScan(bkItems)}catch(e){bkDeep=null;console.warn('bkDeepScan',e)}
   setTab('check');bkRender();
   const n=bkItems.filter(it=>it.issues.length).length;
   toast(`글 ${bkItems.length}개를 점검했어요 — ${n}개에서 걸렸어요`);
@@ -5764,14 +6239,15 @@ function bkRender(){
   const detailHTML=Object.keys(detail).map(g=>{
     const list=detail[g].slice(0,MAXROW-n);n+=list.length;
     return `<tr class="gh" id="bkg-${esc(g)}"><td colspan="3">${esc(bkGroupName(g))} <span class="note">${detail[g].length}곳</span></td></tr>`
-      + list.map(({it,x})=>{const w=it.text.slice(x.s,x.e)||'';return `<tr><td class="no">${esc(it.id)}${it.label?`<div class="note">${esc(it.label)}</div>`:''}</td><td class="q">${w?`<span class="hit">${esc(w.slice(0,40))}</span>`:'<span class="note">글 전체</span>'}</td><td>${esc(bkMsg(x))}</td></tr>`}).join('')
+      + list.map(({it,x})=>{const w=it.text.slice(x.s,x.e)||'';return `<tr><td class="no">${esc(bkWho(it))}${it.label?`<div class="note">${esc(it.label)}</div>`:''}</td><td class="q">${w?`<span class="hit">${esc(w.slice(0,40))}</span>`:'<span class="note">글 전체</span>'}</td><td>${esc(bkMsg(x))}</td></tr>`}).join('')
   }).join('');
   const more=all.length>n?`<p class="note">표에는 ${n}곳까지 적었어요. 나머지는 아래 글 카드에서 봐 주세요.</p>`:'';
   /* 글 카드 */
   const cards=bkItems.filter(it=>it.issues.length).map(it=>{
     const fix=bkTake(it);const rmd=fix?bkRemain(it,fix):null;
     const groups=[...new Set(it.issues.map(x=>bkGroupOf(x.id)))];
-    return `<div class="res" id="bk-${esc(it.key)}"><div class="row between"><div><b>${esc(it.id)}</b> ${it.label?`<span class="note">${esc(it.label)}</span>`:''} <span class="len">${[...it.text].length}자 · ${nbytes(it.text)}B</span> ${groups.map(g=>`<span class="badge">${esc(bkGroupName(g))}</span>`).join('')}</div><button class="btn sm ghost" data-act="bkCopyOne" data-v="${esc(it.text)}">이 글 복사</button></div>
+    return `<div class="res" id="bk-${esc(it.key)}"><div class="row between"><div><b>${esc(bkWho(it))}</b> ${it.label?`<span class="note">${esc(it.label)}</span>`:''} <span class="len">${[...it.text].length}자 · ${nbytes(it.text)}B</span> ${groups.map(g=>`<span class="badge">${esc(bkGroupName(g))}</span>`).join('')}</div><button class="btn sm ghost" data-act="bkCopyOne" data-v="${esc(it.text)}">이 글 복사</button></div>
+      ${bkStateCtl(it._uid)}
       <div class="txt">${hl(it.text,it.issues.map(x=>({s:x.s,e:x.e,sev:x.sev})))}</div>
       ${it.issues.map(x=>`<div class="iss"><span class="sev s${x.sev||3}">${['','심각','주의','참고'][x.sev||3]}</span> ${esc(bkMsg(x))}</div>`).join('')}
       ${fix?`<div class="bkcmp"><span class="lbl">수정본${bkAI[it.key]?' (AI)':' (규칙 자동)'}</span><div class="a">${esc(fix)}</div>${rmd&&rmd.length?`<span class="note">남은 지적 ${rmd.length}곳 — ${rmd.slice(0,3).map(y=>esc(bkMsg(y))).join(' / ')}</span>`:'<span class="note" style="color:var(--ok)">남은 지적 없음</span>'}<div class="row" style="gap:6px"><button class="btn sm pri" data-act="bkCopyOne" data-v="${esc(fix)}">수정본 복사</button></div></div>`:''}
@@ -5779,14 +6255,15 @@ function bkRender(){
   /* 수정본 카드 */
   const fixRows=bkItems.filter(it=>bkTake(it)).map(it=>{
     const after=bkTake(it);const rmd=bkRemain(it,after)||[];
-    return `<div class="bkrow"><div class="hd"><div><b>${esc(it.id)}</b> ${it.label?`<span class="note">${esc(it.label)}</span>`:''} <span class="badge">${bkAI[it.key]?'AI':'규칙'}</span>${rmd.length?`<span class="note">남은 지적 ${rmd.length}</span>`:'<span class="note" style="color:var(--ok)">남은 지적 없음</span>'}</div><button class="btn sm" data-act="bkCopyOne" data-v="${esc(after)}">복사</button></div>
+    return `<div class="bkrow"><div class="hd"><div><b>${esc(bkWho(it))}</b> ${it.label?`<span class="note">${esc(it.label)}</span>`:''} <span class="badge">${bkAI[it.key]?'AI':'규칙'}</span>${rmd.length?`<span class="note">남은 지적 ${rmd.length}</span>`:'<span class="note" style="color:var(--ok)">남은 지적 없음</span>'}</div><button class="btn sm" data-act="bkCopyOne" data-v="${esc(after)}">복사</button></div>
       <div class="bkcmp"><span class="lbl">전</span><div class="b">${bkDiffHTML(it.text,after)}</div><span class="lbl">후</span><div class="a">${bkDiffAfter(it.text,after)}</div></div></div>`}).join('');
   box.innerHTML=`<div class="bkwrap">
     ${bkRowResHTML()}
-    <div class="card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 style="margin:0">일괄 점검 결과 <span class="note">글 ${bkItems.length}개 · 걸린 글 ${bad}개 · 지적 ${all.length}곳</span></h3><div class="row" style="gap:6px"><button class="btn sm" data-act="bkFix">📋 수정본 만들기</button><button class="btn sm ghost" data-act="bkClear">비우기</button></div></div>
+    <div class="card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 style="margin:0">일괄 점검 결과 <span class="note">글 ${bkItems.length}개 · 걸린 글 ${bad}개 · 지적 ${all.length}곳</span></h3><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="bkFix">📋 수정본 만들기</button><button class="btn sm pri" data-act="bkChkXlsx">📥 점검용 엑셀(.xlsx)</button><button class="btn sm" data-act="bkStateBackup">💾 확인·메모 백업</button><button class="btn sm ghost" data-act="bkStateRestore">📂 백업 복원</button><button class="btn sm ghost" data-act="bkClear">비우기</button></div></div>
       <div class="bksum">${sum}</div>
       <table class="bkt"><colgroup><col class="c-no"><col class="c-q"><col class="c-msg"></colgroup><tbody>${rows}</tbody></table>
       <p class="note" style="margin:8px 0 0">점검기는 도우미예요. 마지막에는 눈으로 한 번 더 읽어 주세요.</p></div>
+    ${bkDeepHTML()}
     <div class="card"><h3>걸린 곳 한눈에 <span class="note">번호 · 걸린 부분 · 어떻게 고칠지</span></h3>
       <table class="bkt"><colgroup><col class="c-no"><col class="c-q"><col class="c-msg"></colgroup><thead><tr><th>번호</th><th>걸린 부분</th><th>고칠 말</th></tr></thead><tbody>${detailHTML||'<tr><td colspan="3" class="note">걸린 곳이 없어요.</td></tr>'}</tbody></table>${more}</div>
     <div class="card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h3 style="margin:0">📋 수정본 (전 → 후) <span class="note">${fixedN}개 · 복사해서 나이스에 붙여넣거나 엑셀로 받으세요</span></h3><div class="row" style="gap:6px"><button class="btn sm pri" data-act="bkFix">문제 글만 다시 만들기</button><button class="btn sm" data-act="bkCopyAll">번호순 전체 복사</button><button class="btn sm" data-act="bkXlsx">엑셀 다운로드</button></div></div>
@@ -6381,7 +6858,11 @@ document.addEventListener('click',async e=>{
   case 'bkCopyOne':copy(b.dataset.v||'');break;
   case 'bkCopyAll':bkCopyAll();break;
   case 'bkXlsx':bkXlsx();break;
-  case 'bkClear':bkItems=[];bkAnon=null;bkFix={};bkAI={};bkRowRes=[];$('#bkOut').innerHTML='';$('#bkAnon').innerHTML='';$('#bkPaste').value='';toast('일괄 점검을 비웠어요');break;
+  case 'bkChkXlsx':await bkChkXlsx();break;
+  case 'bkFromApp':{const its=bkAppItems();if(!its.length){toast('앱에 저장된 교과·행발·창체 결과가 없어요');break}const st=bkIngest(its);bkAnon={counts:{},tags:['📚 앱에 만든 문장 '+st.added+'개'+(st.dup?' · 이미 불러온 글 '+st.dup+'건 건너뜀':'')+(st.upd?' · 바뀐 글 '+st.upd+'건 갱신':'')]};$('#bkAnon').innerHTML=bkAnon.tags.map(x=>`<span>${esc(x)}</span>`).join('');if(!st.added&&!st.upd){setTab('check');bkRender();toast('이미 불러온 글은 건너뛰었어요');break}await bkRun(bkItems);break}
+  case 'bkStateBackup':await bkStateBackup();break;
+  case 'bkStateRestore':$('#bkStateFile').click();break;
+  case 'bkClear':bkItems=[];bkAnon=null;bkFix={};bkAI={};bkRowRes=[];bkDeep=null;bkSeen={};$('#bkOut').innerHTML='';$('#bkAnon').innerHTML='';$('#bkPaste').value='';toast('일괄 점검을 비웠어요');break;
   case 'rosterUse':rosterUse(+b.dataset.i);break;
   case 'rosterNow':{const s=subj();rosterSave(rosterFromSubject(s,s.name));renderSubj();toast(`지금 ${esc(s.name)} 배치(${S.nStu}명)를 명단 틀로 저장했어요`);break}
   case 'rosterDel':{const a=rosterLoad();a.splice(+b.dataset.i,1);rosterWrite(a);renderSubj();toast('명단 틀 하나를 지웠어요');break}
@@ -6473,6 +6954,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target,s=subj();
+  if(t.dataset&&t.dataset.bkmemo!=null){bkSetMemo(t.dataset.bkmemo,t.value);return}
   if(t.tagName==='TEXTAREA'&&t.classList.contains('out'))updCounter(t);
   if(t.dataset&&t.dataset.cap!=null){S.byteCap=S.byteCap||{subj:0,beh:0,cce:0};S.byteCap[t.dataset.cap]=+t.value||0;save();paintSoon();return}
   if(t.id==='nStu'||t.id==='behN'){const v=+t.value;if(!v)return;S.nStu=Math.max(1,Math.min(MAXSTU,v));save();try{if(t.id==='nStu')rosterQuickSave()}catch(e){}if(t.id==='behN'){clearTimeout(window.__bnT);window.__bnT=setTimeout(renderBeh,300)}return}
@@ -6520,6 +7002,7 @@ document.addEventListener('focusin',e=>{
   try{snapPush(w,'문장 수정')}catch(err){}
 });
 document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.bkst!=null){bkSetSt(e.target.dataset.bkst,e.target.value);return}
   if(e.target.dataset&&e.target.dataset.grd!=null){const v=e.target.value;if(GB[v]&&S.grade!==v){const oldG=S.grade;S.grade=v;applyGradeDefaults(oldG);save();renderRecog();renderSubj();toast(`${GB[v].label} 기준으로 바꿨어요 — 어휘·문장 길이 기준이 함께 바뀌어요`,6000)}return}
   if(e.target.dataset&&e.target.dataset.jump!=null){jumpTo(e.target.dataset.jump,e.target.value);return}
   if(e.target.dataset&&e.target.dataset.stashmulti!=null){S.stashMulti=e.target.checked;save();renderStash();toast(S.stashMulti?'이제 합칠 때마다 새 세트로 쌓여요':'이제 같은 과목은 하나로 덮어써요');return}
@@ -6593,21 +7076,32 @@ dropZone($('#maskDrop'),$('#maskFile'),doMask);
 dropZone($('#evDrop'),$('#evFile'),doEval);
 dropZone($('#bkDrop'),$('#bkXlsFile'),async fs=>{
   try{
-    const items=[];let files=0;const counts={school:0,grade:0,name:0};const changes=[];const rowRes=[];
+    const newItems=[];let fileN=0,sheetN=0;const counts={school:0,grade:0,name:0};const changes=[];const rowRes=[];
     for(const f of fs){
-      const aoa=await readAoA(f);const mm=maskAoA(aoa);files++;
-      Object.keys(counts).forEach(k=>counts[k]+=(mm.counts[k]||0));
-      (mm.changes||[]).forEach(c=>changes.push(c));
-      items.push(...bkFromAoA(mm.aoa));
-      try{rowRes.push(...bkRowCheckAoA(aoa))}catch(e){}
+      const sheets=await readAoASheets(f);fileN++;
+      for(const sh of sheets){
+        const r=bkSheetItems(sh.aoa,f.name,sh.sheet);sheetN++;
+        Object.keys(counts).forEach(k=>counts[k]+=(r.mm.counts[k]||0));
+        (r.mm.changes||[]).forEach(c=>changes.push(c));
+        newItems.push(...r.items);rowRes.push(...r.rowRes);
+      }
     }
-    if(!items.length){toast('점검할 글을 찾지 못했어요 — 번호·이름 옆 특기사항 칸이 있는 일람표인지 확인해 주세요');return}
-    bkSetAnon({counts,changes},files);
-    bkRowRes=rowRes;
-    await bkRun(items);
+    if(!newItems.length){toast('점검할 글을 찾지 못했어요 — 번호·이름 옆 특기사항 칸이 있는 일람표인지 확인해 주세요');return}
+    const stats=bkIngest(newItems);
+    bkSetAnon({counts,changes},fileN);
+    if(sheetN>fileN)bkAnon.tags.push(`📑 시트 ${sheetN}개`);
+    if(stats.dup)bkAnon.tags.push(`↩️ 이미 불러온 글 ${stats.dup}건 건너뜀`);
+    if(stats.upd)bkAnon.tags.push(`♻️ 내용이 바뀐 글 ${stats.upd}건 갱신`);
+    if(stats.added)bkAnon.tags.push(`➕ 새 글 ${stats.added}건`);
+    $('#bkAnon').innerHTML=bkAnon.tags.map(x=>`<span>${esc(x)}</span>`).join('');
+    if(rowRes.length){const have=new Set(bkRowRes.map(x=>(x.cls||'')+'|'+x.no));rowRes.forEach(x=>{const k=(x.cls||'')+'|'+x.no;if(!have.has(k)){bkRowRes.push(x);have.add(k)}})}
+    if(!stats.added&&!stats.upd){setTab('check');bkRender();toast(`이미 불러온 글 ${stats.dup}건은 건너뛰었어요`);return}
+    await bkRun(bkItems);
   }catch(err){toast(err.message)}
 });
 bkInitSelect();
+bkStoreInit();
+$('#bkStateFile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(f)await bkStateRestoreFile(f)});
 dropZone($('#ckDrop'),$('#ckFile'),async fs=>{try{const items=[];for(const f of fs)items.push(...itemsFromAoA(maskAoA(await readAoA(f)).aoa));if(!items.length){toast('점검할 문장을 찾지 못했어요');return}runCheck(items)}catch(err){toast(err.message)}});
 
 function showLanding(on){$('#landing').classList.toggle('hide',!on);$('#gradeLbl').textContent=GB[S.grade].label.replace('초등 ','')+' 수준';document.body.style.overflow=on?'hidden':''}
